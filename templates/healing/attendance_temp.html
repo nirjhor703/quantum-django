@@ -1,0 +1,77 @@
+{% extends 'layout/base.html' %}
+{% block content %}
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h4>ATTENDANCE FROM TEMP</h4>
+
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-md-9">
+                <!-- Search Form -->
+
+                <div>
+                    <form method="get" id="eventForm">
+                        <label for="att_date">Attendance Date:</label>
+                        <input type="date" id="att_date" name="att_date">
+                        <script>
+                            document.addEventListener('DOMContentLoaded', function() {
+                                const today = new Date().toLocaleDateString('en-CA');
+                                document.getElementById('att_date').value = today;
+                            });
+                        </script>
+                        <br>
+                        <label for="event">Select Event:</label>
+                        <!-- <select id="eventSelect" name="event" class="form-control" onchange="this.form.submit()"> -->
+                        <select id="event" name="event" class="form-control">
+                            <!-- {% for e in events %}
+                                <option value="{{ e.id }}">{{ e.name }}</option>
+                            {% endfor %} -->
+                        </select>                        
+                        <br>
+                        <div>
+                            <textarea name="myTextArea" id="myTextArea" rows="5"></textarea>
+                        </div>
+                        <button type="submit" id="processBtn">Process</button>
+                        
+                    </form>
+                    <br>
+                    <form style="display:none;">{% csrf_token %}</form>
+                </div>
+
+            </div>
+            
+        </div>
+    </div>
+
+    <div class="table-responsive" style="max-height: 800px; overflow-y: auto;" id="tableContainerLeft">
+        <table class="table table-bordered table-striped table-hover table-sm custom-border full-width-table" id="staffTableLeft">
+            <thead class="table-dark" style="position: sticky; top: 0; z-index: 2;">
+                <tr>
+                    <th>SL</th>
+                    <th>QR URL</th>
+                </tr>
+            </thead>
+            <tbody id="tableBodyLeft">
+
+            </tbody>
+        </table>
+    </div>
+
+
+    <!-- Include jQuery (needed for AJAX) -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="{% static 'js/events/load_events_schedule.js' %}"></script>
+    <script src="{% static 'js/save_csrftoken.js' %}"></script>
+    <script src="{% static 'js/events/load_events.js' %}"></script>
+    <script src="{% static 'js/attendance_signature.js' %}"></script>
+    <script src="{% static 'js/attendance_list_from_temp.js' %}"></script>
+
+</body>
+</html>
+{% endblock %}

@@ -1,0 +1,180 @@
+{% extends 'layout/base.html' %}
+{% block content %}
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+
+
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-md-9">
+                <!-- Search Form -->
+
+                <div>
+                    <form method="get" id="eventForm" data-event-url="{% url 'ajax-load-event-tag' %}">
+                        <label for="event">Select Event:</label>
+                        <!-- <select id="eventSelect" name="event" class="form-control" onchange="this.form.submit()"> -->
+                        <select id="event" name="event" class="form-control">
+                            <!-- <option value="">-- Select Event --</option> -->
+                            {% for e in events %}
+                                <!-- <option value="{{ e.id }}" {% if e.id|stringformat:"s" == selected_event_id %}selected{% endif %}>
+                                    {{ e.name }}
+                                </option> -->
+                                <option value="{{ e.id }}">{{ e.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <br>
+                        <select id="eventTagList" name="eventTagList" class="form-control">
+
+                        </select>
+                        <br>
+                        
+                        <div style="display: flex; justify-content: center;">
+                            <input type="text" id="std_qr_regno2" name="std_qr_regno2" value="{{ request.GET.std_qr_regno2 }}" placeholder="Search..." style="width: 800px;">                           
+                            
+                        </div>      
+                        
+                        <div>
+                            <textarea name="myTextArea" id="myTextArea" rows="30"></textarea>
+                        </div>
+                        <button type="submit" id="searchBtn">Process</button>
+                    </form>
+                    <br>
+
+                </div>
+
+                
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="{% static 'js/save_csrftoken.js' %}"></script>
+    <script src="{% static 'js/tag_participant_to_event/save_from_list.js' %}"></script>
+
+    <script>
+        $('#searchBtn').click(function() {
+            const textValue = $('#myTextArea').val();    // Get all text
+            const lines = textValue.split('\n');         // Split by line breaks
+            console.log(lines);                          // ["Apple", "Banana", "Cherry"]
+
+            // Example: loop through each line
+            lines.forEach((line, index) => {
+                // console.log(`Line ${index + 1}:`, line.trim());
+                console.log(line.trim());
+            });
+        });
+    </script>
+
+    <!-- <script>
+        $("#event").change(function(e){
+            e.preventDefault();   // stop the page from reloading
+            // var url = ("#eventForm").attr("data-event-url");
+            var eventId = $(this).val();
+            console.log("Selected Event ID:", eventId);
+            $.ajax({
+                url: "{% url 'ajax-load-event-tag' %}",   // your Django view URL
+                data: {
+                    "event": eventId
+                },
+                success: function(data){
+                    // console.log(data);
+                    $("#eventList").html(data);
+                }
+            })
+
+        })
+    </script> -->
+
+
+    <script>
+        $(document).ready(function(){
+            $('#event').click(function(e) {
+                e.preventDefault();   // stop the page from reloading
+                // var event_id = $(this).val();
+                var event_id = $('#event').val();
+                console.log(event_id);
+                $.ajax({
+                    url: "{% url 'ajax-load-event-tag' %}",
+                    data: {
+                        "event": event_id   // 🔥 Must match the key name in Django: request.GET.get("event")
+                    },
+                    success: function(data){
+                        // console.log("AJAX Response:", data);
+                        $("#eventTagList").html(data);
+                    }
+                });
+                // $.get(url, function(date, status){
+                //     $("#eventTagList").html(data);
+                // });
+
+                // $.get('/attendance/', { event: $(this).val() }, function(data) {
+                //     $('#results').html(data); // replace part of the page instead of full reload
+                // });
+            });
+
+            $('#searchBtn').click(function(e) {
+                e.preventDefault();   // stop the page from reloading
+                // var event_id = $(this).val();
+                var event_id = $('#event').val();
+                var qr = $('#std_qr_regno2').val().trim();
+                console.log(event_id);
+                console.log(qr);
+                $.ajax({
+                    url: "{% url 'ajax-load-event-tag' %}",
+                    data: {
+                        "event": event_id   // 🔥 Must match the key name in Django: request.GET.get("event")
+                    },
+                    success: function(data){
+                        // console.log("AJAX Response:", data);
+                        $("#eventTagList").html(data);
+                    }
+                });
+            });
+        });
+    </script>
+
+    <!-- <script>
+        $(document).ready(function() {
+            $('#eventForm').on('submit', function(event) {
+                event.preventDefault(); // Prevent default form submission (page reload)
+
+                // Get form data
+                let formData = {
+                    event: $('#eventSelect').val(),
+                    std_qr_regno2: $('#std_qr_regno2').val()
+                };
+
+                // Send AJAX request
+                $.ajax({
+                    url: 'std/attendance/', // Replace with your actual endpoint URL
+                    type: 'GET',
+                    data: formData,
+                    success: function(response) {
+                        // Handle the response (e.g., update part of the page)
+                        console.log('Success:', response);
+                        // Example: Update a div with id="results" with response data
+                        $('#results').html(response.html); // Adjust based on your response structure
+                    },
+                    error: function(xhr, status, error) {
+                        // Handle errors
+                        console.error('Error:', error);
+                        alert('An error occurred. Please try again.');
+                    }
+                });
+            });
+        });
+    </script>
+
+
+
+
+
+</body>
+</html>
+{% endblock %}

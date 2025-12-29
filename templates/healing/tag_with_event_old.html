@@ -1,0 +1,159 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+{% block content %}
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <div>
+        <label for="eventSelect">Select Event:</label>
+        <!-- <select id="eventSelect" name="event" class="form-control">
+            <option value="">-- Select Event --</option>
+            {% for e in events %}
+                <option value="{{ e.id }}">{{ e.name }}</option>
+            {% endfor %}   
+        </select> -->
+
+        <select id="eventSelect" name="event" class="form-control" onchange="this.form.submit()">
+            <option value="">-- Select Event --</option>
+            {% for e in events %}
+                <option value="{{ e.id }}" {% if e.id|stringformat:"s" == selected_event_id %}selected{% endif %}>
+                    {{ e.name }}
+                </option>
+            {% endfor %}
+        </select>        
+    </div>
+
+
+    <div class="container mt-4">
+        <div class="row">
+            <!-- Staff List (left side, bigger width) -->
+            <div class="col-md-9">
+
+                <form action="">
+                    <div class="mb-3">
+                        <label for="q" 
+                            class="form-label" 
+                            style="background:#270fa5a8; color:white; text-align:center; display:block; padding:4px;">
+                            Search for QR or Reg No.
+                        </label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="q" name="q" placeholder="Search">
+                            <button type="submit" class="btn btn-primary">Search</button>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped table-hover table-sm custom-border full-width-table" id="staffTable">                    
+                        <thead class="table-dark">
+                            <tr>
+                                <th>SL</th>
+                                <th>Name</th>
+                                <th>Reg No</th>
+                                <th>Phone</th>
+                                <th>Gender</th>
+                                <th>Branch</th>
+                                <th>Photo</th>
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for f in tag_event_user_list %}
+                            <tr 
+                                data-id="{{ f.sl }}" 
+                                data-name="{{ f.name }}" 
+                                data-phone="{{ f.phone }}" 
+                                data-branch="{{ f.branch_name }}"                            
+                                data-image="/media/{{ f.sl }}.jpeg">
+                                <td>{{ f.sl }}</td>
+                                <td>{{ f.name }}</td>
+                                <td>{{ f.reg_no }}</td>
+                                <td>+{{ f.phone }}</td>
+                                <td>{{ f.gender }}</td>
+                                <td>{{ f.branch_name }}</td>
+                                <td>
+                                    <img src="/media/{{ f.sl }}.jpeg" 
+                                        alt="Photo" 
+                                        style="max-width:40px; max-height:40px;" 
+                                        class="img-thumbnail"
+                                        onerror="this.onerror=null;this.src='/media/none.jpg';">
+                                    <!-- <img src="/media/{{ f.sl }}.jpeg"
+                                        onerror="this.src='/media/none.jpg'"
+                                        style="max-width:40px; max-height:40px;"
+                                        class="img-thumbnail"> -->
+                                    
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination">
+                    <span class="step-links">
+                        {% if staff.has_previous %}
+                            <a href="?page=1" class="page-link">« first</a>
+                            <a href="?page={{ staff.previous_page_number }}" class="page-link">previous</a>
+                        {% endif %}
+
+                        <span class="current">
+                            Page {{ staff.number }} of {{ staff.paginator.num_pages }}.
+                        </span>
+
+                        {% if staff.has_next %}
+                            <a href="?page={{ staff.next_page_number }}" class="page-link">next</a>
+                            <a href="?page={{ staff.paginator.num_pages }}" class="page-link">last »</a>
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="d-flex justify-content-between mt-3">
+                    {% if page > 1 %}
+                        <a href="?page={{ page|add:'-1' }}" class="btn btn-primary">Previous</a>
+                    {% else %}
+                        <span class="btn btn-secondary disabled">Previous</span>
+                    {% endif %}
+
+                    <span>Page {{ page }}</span>
+
+                    {% if staff|length == per_page %}
+                        <a href="?page={{ page|add:'1' }}" class="btn btn-primary">Next</a>
+                    {% else %}
+                        <span class="btn btn-secondary disabled">Next</span>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination justify-content-center mt-3">
+                            {% for p in total_pages|make_list %}
+                                {% if page == forloop.counter %}
+                                    <li class="page-item active">
+                                        <span class="page-link">{{ forloop.counter }}</span>
+                                    </li>
+                                {% else %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ forloop.counter }}">{{ forloop.counter }}</a>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+                        </ul>
+                    </nav>
+                </div> 
+            </div>
+        </div>
+    </div>
+
+
+
+
+</body>
+</html>
+
+{% endblock %}

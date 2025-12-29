@@ -1,0 +1,200 @@
+{% extends "layout/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="text-center mb-4">Event List</h2>
+
+    <div class="text-end mb-3">
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addEventModal">Add Event</button>
+    </div>
+
+    <table class="table table-bordered text-center" id="eventsTable">
+        <thead class="table-dark">
+            <tr>
+                <th>Event Name</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for e in data %}
+            <tr data-id="{{ e.id }}">
+                <td>{{ e.name }}</td>
+                <td>{{ e.all }}</td>
+                <td>{% if e.status == 1 %} Active {% else %} Inactive {% endif %}</td>
+                <td>
+                    <a href="javascript:void(0);" class="btn btn-warning btn-sm"
+                       onclick="openEditModal({{ e.id }}, '{{ e.name }}', {{ e.all }}, {{ e.status }})">Edit</a>
+                    <a href="javascript:void(0);" class="btn btn-danger btn-sm"
+                       onclick="deleteEvent({{ e.id }})">Delete</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-muted">No events available</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Minimal Toast Notification -->
+<div class="position-fixed top-0 end-0 p-3" style="z-index: 1080;">
+  <div id="liveToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="2000">
+    <div class="toast-body" id="toastBody"></div>
+  </div>
+</div>
+
+
+<!-- Add Event Modal -->
+<div class="modal fade" id="addEventModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form id="addEventForm">
+        {% csrf_token %}
+        <div class="modal-header">
+          <h5 class="modal-title">Add Event</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3"><label>Name</label><input type="text" name="name" class="form-control" required></div>
+          <div class="mb-3"><label>Total</label><input type="number" name="all" class="form-control" required></div>
+          <div class="mb-3">
+            <label>Status</label>
+            <select name="status" class="form-select">
+              <option value="1">Active</option>
+              <option value="0">Inactive</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-primary" type="submit">Add Event</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Event Modal -->
+<div class="modal fade" id="editEventModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form id="editEventForm">
+        {% csrf_token %}
+        <input type="hidden" id="editEventId" name="id">
+        <div class="modal-header">
+          <h5 class="modal-title">Edit Event</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3"><label>Name</label><input type="text" name="name" id="editEventName" class="form-control"></div>
+          <div class="mb-3"><label>Total</label><input type="number" name="all" id="editEventAll" class="form-control"></div>
+          <div class="mb-3">
+            <label>Status</label>
+            <select name="status" id="editEventStatus" class="form-control">
+              <option value="1">Active</option>
+              <option value="0">Inactive</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-primary" type="submit">Update</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+{% comment %} <!-- AJAX + Toast CRUD -->
+<script>
+    // 1️⃣ Toast function (outside $(document).ready)
+    function showToast(msg){
+        document.getElementById('toastBody').innerText = msg;
+        let toastEl = document.getElementById('liveToast');
+        let toast = new bootstrap.Toast(toastEl);
+        toast.show();
+    }
+
+$(document).ready(function(){
+
+    function loadEventsTable(){
+        $.get('/events/get-events/', function(res){
+            let tbody = '';
+            if(res.events.length === 0){
+                tbody = '<tr><td colspan="4" class="text-muted">No events available</td></tr>';
+            } else {
+                res.events.forEach(function(e){
+                    tbody += `<tr>
+                        <td>${e.name}</td>
+                        <td>${e.all}</td>
+                        <td>${e.status==1 ? 'Active' : 'Inactive'}</td>
+                        <td>
+                            <button class="edit-btn btn btn-warning btn-sm" data-id="${e.id}" data-name="${e.name}" data-all="${e.all}" data-status="${e.status}">Edit</button>
+                            <button class="delete-btn btn btn-danger btn-sm" data-id="${e.id}">Delete</button>
+                        </td>
+                    </tr>`;
+                });
+            }
+            $('#eventsTable tbody').html(tbody);
+        });
+    }
+
+    // Add Event
+    $('#addEventForm').submit(function(e){
+        e.preventDefault();
+        $.post('/events/add-event/', $(this).serialize(), function(res){
+            $('#addEventForm')[0].reset();
+           
+            showToast(res.message);
+            loadEventsTable();
+        });
+    });
+
+    // Open Edit Modal
+    $(document).on('click', '.edit-btn', function(){
+        $('#editEventId').val($(this).data('id'));
+        $('#editEventName').val($(this).data('name'));
+        $('#editEventAll').val($(this).data('all'));
+        $('#editEventStatus').val($(this).data('status'));
+        $('#editEventModal').modal('show');
+    });
+
+    // Edit Event
+    $('#editEventForm').submit(function(e){
+        e.preventDefault();
+        let id = $('#editEventId').val();
+        $.post('/events/edit-event/' + id + '/', $(this).serialize(), function(res){
+            $('#editEventModal').modal('hide');
+            showToast(res.message);
+            loadEventsTable();
+        });
+    });
+
+    // Delete Event
+ // Delete Event (delegated)
+$(document).on('click', '.delete-btn', function(){
+    let id = $(this).data('id');
+    if(!confirm("Delete this event?")) return;
+
+    $.ajax({
+        url: '/events/delete-event/' + id + '/',
+        method: 'POST',
+        data: {'csrfmiddlewaretoken': $('[name=csrfmiddlewaretoken]').val()},
+        success: function(res){
+            showToast(res.message);
+            loadEventsTable();
+        },
+        error: function(){
+            alert('Failed to delete event.');
+        }
+    });
+});
+
+
+    // Initial load
+    loadEventsTable();
+
+});
+</script> {% endcomment %}
+<script src="{% static 'js/events/event_crud.js' %}"></script>
+
+{% endblock %}

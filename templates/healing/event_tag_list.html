@@ -1,0 +1,4 @@
+<!-- <option value="">----Select Reg No----</option> -->
+{% for item in event_tag_list %}
+    <option value="{{ item.event }}">{{ item.reg_no }}</option>
+{% endfor %}

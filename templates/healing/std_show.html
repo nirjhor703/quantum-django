@@ -1,0 +1,245 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+{% block content %}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-9">
+            <!-- Search Form -->
+            <form id="searchForm">
+                <div class="mb-3">
+                    <label class="form-label">QR or Reg No.</label>
+                    <input type="text" class="form-control" id="std_qr_regno2" name="std_qr_regno2" placeholder="QR or Reg No.">
+                    <button type="submit" class="btn btn-primary" id="searchBtn">Search</button>
+                </div>
+            </form>           
+
+            <!-- Staff Details -->
+            <form id="staffForm">              
+                <div class="mb-3">
+                    <label for="uid" class="form-label">ID</label>
+                    <input type="text" class="form-control" id="uid" readonly>
+                </div>
+                <div class="mb-3">
+                    <label for="name" class="form-label">Name</label>
+                    <input type="text" class="form-control" id="name" readonly>
+                    <div class="card-body">
+                        <h4 class="card-title mt=1">{{ data.name }}</h4>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label for="mobile" class="form-label">Mobile</label>
+                    <input type="text" class="form-control" id="mobile" readonly>
+                </div>
+                <div class="mb-3">
+                    <label for="branch" class="form-label">Branch</label>
+                    <input type="text" class="form-control" id="branch" readonly>
+                </div>
+                <div class="mb-3 text-center">
+                    <label class="form-label">Photo</label><br>
+                    <img id="photo" src="" alt="Staff Image" class="img-thumbnail" style="max-width:200px;">
+                </div>
+            </form>
+
+
+            <center>
+                <div id="staffCard" style="border:1px solid #ccc; padding:10px; width:600px;">
+                    <!-- <img id="photo" src="/media/none.jpg" width="120" style="display:block; margin:auto;"> -->
+                    <!-- <img id="photo" src="" width="120" style="display:block; margin:auto;"> -->
+                    <img id="cardPhoto" src="" alt="Staff Image" class="img-thumbnail" style="max-width:200px;">
+                    <h3 id="cardName">---</h3>
+                    <!-- <p><strong>Reg No.:</strong> <span id="cardRegNo">---</span></p>
+                    <p><strong>Reg No.:</strong> <font size="10"><span id="cardRegNo1">---</span></font></p> -->
+                    <p><strong>Reg No.:</strong> <span id="cardRegNo2" style="font-size:25px;">---</span></p>
+                    <!-- <p><strong>ID:</strong> <span id="cardId">---</span></p> -->
+                    <p><strong>Mobile:</strong> <span id="cardPhone" style="font-size:25px;">---</span></p>
+                    <p><strong>Branch:</strong> <span id="cardBranch" style="font-size:25px;">---</span></p>
+                </div>
+            </center>
+
+
+            <table border="1" id="staffTable">
+            <thead>
+                <tr>
+                <th>ID</th><th>Name</th><th>Mobile</th><th>Branch</th><th>Photo</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+            </table>
+
+
+        </div>
+    </div>
+</div>
+
+
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script>
+        $('#searchBtn').click(function(e) {
+            e.preventDefault();  // stop form from submitting
+
+            var qr = $('#std_qr_regno2').val().trim();
+            console.log("QR/Reg No Entered:", qr);
+
+            if (!qr) {
+                alert("Please enter a QR or Reg No.");
+                return;
+            }
+
+            $.ajax({
+                url: "{% url 'std_show' %}",
+                method: "GET",
+                data: { std_qr_regno2: qr },
+                success: function(data) {
+                    if (data.found) {
+                        $('#uid').val(data.id);
+                        $('#name').val(data.name);
+                        $('#mobile').val(data.phone);
+                        $('#branch').val(data.branch_name);
+
+                        // Set image src
+
+                        const img = document.getElementById("photo");
+                        img.onerror = () => { img.src = "/media/none.jpg"; };
+                        img.src = `/media/${data.id}.jpeg`;
+
+                        // $('#photo').attr('src', `/media/${data.id}.jpeg`);
+
+                        // if (data.id) {                   
+                        //     $('#photo').attr('src', `/media/${data.id}.jpeg`);
+                        //     // $('#photo').attr('src', data.image.startsWith('http') ? data.image : `/media/${data.image}`);                        
+                        // } else {
+                        //     $('#photo').attr('src', '/media/none.jpg');  // fallback
+                        // }
+
+                    } else {
+                        alert('Staff not found!');
+                        $('#uid, #name, #mobile, #branch').val('');
+                        $('#photo').attr('src', '/media/none.jpg'); // clear image
+                    }
+
+
+                    if (data.found) {
+                        // $('#cardId').text(data.id);
+                        $('#cardName').text(data.name);
+                        $('#cardRegNo').text(data.reg_no);
+                        $('#cardRegNo1').text(data.reg_no);
+                        $('#cardRegNo2').text(data.reg_no);
+                        $('#cardPhone').text(data.phone);
+                        $('#cardBranch').text(data.branch_name);
+                        // $('#cardPhoto').attr('src', `/media/${data.id}.jpeg`);
+                        const img = document.getElementById("cardPhoto");
+                        img.onerror = () => { img.src = "/media/none.jpg"; };
+                        img.src = `/media/${data.id}.jpeg`;
+                    } else {
+                        alert('Staff not found!');
+                        $('#cardRegNo, #cardName, #cardPhone, #cardBranch').text('---');
+                        $('#cardPhoto').attr('src', '/media/none.jpg');
+                    }
+
+
+                    if (data.found) {
+                        let row = `
+                        <tr>
+                            <td>${data.id}</td>
+                            <td>${data.name}</td>
+                            <td>${data.phone}</td>
+                            <td>${data.branch_name}</td>
+                            <td><img src="/media/${data.id}.jpeg" width="80"></td>
+                        </tr>`;
+                        $('#staffTable tbody').html(row);
+                    } else {
+                        alert('Staff not found!');
+                        $('#staffTable tbody').html('');
+                    }
+
+
+
+                }
+            });
+        });
+
+
+        
+
+</script>
+
+<!-- <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script>
+        $('#searchBtn').click(function(e) {
+            e.preventDefault();  // stop form from submitting
+
+            var qr = $('#std_qr_regno2').val().trim();
+            console.log("QR/Reg No Entered:", qr);
+
+            if (!qr) {
+                alert("Please enter a QR or Reg No.");
+                return;
+            }
+
+            $.ajax({
+                url: "{% url 'std_show' %}",
+                method: "GET",
+                data: { std_qr_regno2: qr },
+                success: function(data) {
+                    if (data.found) {
+                        $('#uid').val(data.id);
+                        $('#name').val(data.name);
+                        $('#mobile').val(data.phone);
+                        $('#branch').val(data.branch_name);
+
+                        // Set image src
+                        if (data.image) {
+                            // $('#photo').attr('src', data.image.startsWith('http') ? data.image : `/media/${data.image}`);
+                            $('#photo').attr('src', data.sl.startsWith('http') ? data.sl : `/media/${data.sl}.jpeg`);
+                        } else {
+                            $('#photo').attr('src', '/media/none.jpg');  // fallback image
+                        }
+
+                    } else {
+                        alert('Staff not found!');
+                        $('#uid, #name, #mobile, #branch').val('');
+                        $('#photo').attr('src', '/media/none.jpg'); // clear image
+                    }
+                }
+            });
+        });
+
+</script> -->
+
+
+<!-- <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script>
+        $('#searchBtn').click(function(e) {
+            e.preventDefault();  // stop form from submitting
+
+            var qr = $('#std_qr_regno2').val().trim();
+            console.log("QR/Reg No Entered:", qr);
+
+            if (!qr) {
+                alert("Please enter a QR or Reg No.");
+                return;
+            }
+
+            $.ajax({
+                url: "{% url 'std_show' %}",
+                method: "GET",
+                data: { std_qr_regno2: qr },
+                success: function(data) {
+                    if (data.found) {
+                        $('#uid').val(data.id);
+                        $('#name').val(data.name);
+                        $('#mobile').val(data.phone);
+                        $('#branch').val(data.branch_name);
+                    } else {
+                        alert('Staff not found!');
+                        $('#uid, #name, #mobile, #branch').val('');
+                    }
+                }
+            });
+        });
+
+</script> -->
+
+
+{% endblock %}

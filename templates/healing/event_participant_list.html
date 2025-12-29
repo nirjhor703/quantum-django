@@ -1,0 +1,315 @@
+{% extends 'layout/base.html' %}
+{% block content %}
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Left Table -->
+            <div class="col-md-6">    
+                <form id="leftSearchForm" class="d-flex align-items-center gap-2 mb-3 flex-wrap">
+                    <label for="event" class="me-2 mb-0">Select Event:</label>
+                    <select id="event" name="event" class="form-control" style="width:auto; min-width:250px;"></select>
+
+                    <label for="all_search_left" class="ms-3 me-2 mb-0">Search:</label>
+                    <input type="text" class="form-control" id="all_search_left" name="all_search_left" placeholder="Search" style="width:auto; min-width:300px;">
+
+                    <button type="submit" class="btn btn-primary">Search</button>
+                </form>
+
+                <!-- <label for="event" class="me-2 mb-0">Select Event:</label>                     -->
+                <!-- <select id="event" name="event" class="form-control" style="width:auto; min-width:300px;"></select> -->
+                    <!-- {% for e in events %}
+                        <option value="{{ e.id }}">{{ e.name }}</option>
+                    {% endfor %} -->
+                <!-- </select> -->
+
+                <div class="table-responsive" style="max-height: 800px; overflow-y: auto;" id="tableContainerLeft">
+                    <table class="table table-bordered table-striped table-hover table-sm custom-border full-width-table" id="staffTableLeft">
+                        <thead class="table-dark" style="position: sticky; top: 0; z-index: 2;">
+                            <tr>
+                                <th>SL</th>
+                                <th>Name</th>
+                                <th>Reg No</th>
+                                <th>Phone</th>
+                                <th>Gender</th>
+                                <th>Branch</th>
+                                <th>Photo</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBodyLeft">
+                            <!-- {% for f in event_participant_list_all %} 
+                                <tr 
+                                    data-id="{{ f.sl }}" 
+                                    data-name="{{ f.name }}" 
+                                    data-phone="{{ f.phone }}" 
+                                    data-branch="{{ f.branch_name }}" 
+                                    data-image="/media/{{ f.sl }}.jpeg">
+                                    <td>{{ f.sl }}</td>
+                                    <td>{{ f.name }}</td>
+                                    <td>{{ f.reg_no }}</td>
+                                    <td>+{{ f.phone }}</td>
+                                    <td>{{ f.gender }}</td>
+                                    <td>{{ f.branch_name }}</td>
+                                    <td>
+                                        <img src="/media/{{ f.sl }}.jpeg" 
+                                            alt="Photo" 
+                                            style="max-width:40px; max-height:40px;" 
+                                            class="img-thumbnail"
+                                            onerror="this.onerror=null;this.src='/media/none.jpg';">
+                                    </td>
+                                </tr>
+                            {% endfor %} -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Right Table -->
+            <div class="col-md-6">
+                <form id="rightSearchForm" class="d-flex align-items-center gap-2 mb-3 flex-wrap">
+                    <label class="form-label mb-0 me-2">Search:</label>
+                    <input type="text" class="form-control" id="all_search_right" name="all_search_right" placeholder="Search" style="width:auto; min-width:200px;">
+                    <button type="submit" class="btn btn-primary">Search</button>
+                </form>
+
+                <div class="table-responsive" style="max-height: 800px; overflow-y: auto;" id="tableContainerRight">
+                    <table class="table table-bordered table-striped table-hover table-sm custom-border full-width-table" id="staffTableRight">
+                        <thead class="table-dark" style="position: sticky; top: 0; z-index: 2;">
+                            <tr>
+                                <th>SL</th>
+                                <th>Name</th>
+                                <th>Reg No</th>
+                                <th>Phone</th>
+                                <th>Gender</th>
+                                <th>Branch</th>
+                                <th>Photo</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBodyRight">
+                            <!-- {% for f in event_participant_list_all %} 
+                                <tr 
+                                    data-id="{{ f.sl }}" 
+                                    data-name="{{ f.name }}" 
+                                    data-phone="{{ f.phone }}" 
+                                    data-branch="{{ f.branch_name }}" 
+                                    data-image="/media/{{ f.sl }}.jpeg">
+                                    <td>{{ f.sl }}</td>
+                                    <td>{{ f.name }}</td>
+                                    <td>{{ f.reg_no }}</td>
+                                    <td>+{{ f.phone }}</td>
+                                    <td>{{ f.gender }}</td>
+                                    <td>{{ f.branch_name }}</td>
+                                    <td>
+                                        <img src="/media/{{ f.sl }}.jpeg" 
+                                            alt="Photo" 
+                                            style="max-width:40px; max-height:40px;" 
+                                            class="img-thumbnail"
+                                            onerror="this.onerror=null;this.src='/media/none.jpg';">
+                                    </td>
+                                </tr>
+                            {% endfor %} -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Include jQuery (needed for AJAX) -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script src="{% static 'js/save_csrftoken.js' %}"></script>
+    <script src="{% static 'js/events/load_events.js' %}"></script>
+    <script src="{% static 'js/tag_participant_to_event.js' %}"></script>
+    <script src="{% static 'js/tag_participant_remove.js' %}"></script>
+
+
+    <!-- <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const form = document.getElementById("searchForm");
+            const tableBody = document.getElementById("tableBody");
+
+            form.addEventListener("submit", function (e) {
+                e.preventDefault();
+
+                const query = document.getElementById("all_search").value;
+                console.log("🔍 Sending search:", query); // (browser console)
+
+                fetch(`/event_participant_list/?all_search=${encodeURIComponent(query)}&offset=0&limit=30`, {
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest" // Django uses this to detect AJAX
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    console.log("✅ Data received:", data); // (browser console)
+
+                    // Clear table body
+                    tableBody.innerHTML = "";
+
+                    // Insert new rows
+                    data.data.forEach((f, index) => {
+                        const row = `
+                            <tr>
+                                <td>${f.sl}</td>
+                                <td>${f.u_name}</td>
+                                <td>${f.reg_no}</td>
+                                <td>+${f.phone}</td>
+                                <td>${f.gender}</td>
+                                <td>${f.branch}</td>
+                                <td>
+                                    <img src="/media/${f.sl}.jpeg"
+                                        onerror="this.onerror=null;this.src='/media/none.jpg';"
+                                        style="max-width:40px; max-height:40px;"
+                                        class="img-thumbnail">
+                                </td>
+                            </tr>`;
+                        tableBody.insertAdjacentHTML('beforeend', row);
+                    });
+                })
+                .catch(error => console.error("❌ Error:", error));
+            });
+        });
+    </script> -->
+
+    <script>
+        let offset_left = 0;
+        const limit_left = 20;
+        let loading_left = false;
+        let allLoaded_left = false;
+
+        function loadMoreDataLeft() {
+            if (loading_left || allLoaded_left) return;
+            loading_left = true;
+
+            fetch(`?offset=${offset_left}&limit=${limit_left}`, {
+                headers: { "X-Requested-With": "XMLHttpRequest" }
+            })
+            .then(response => response.json())
+            .then(data => {
+                const tbody = document.getElementById('tableBodyLeft');
+
+                data.data.forEach(f => {
+                    const row = `
+                        <tr data-regno="${f.reg_no}">
+                            <td>${f.sl}</td>
+                            <td>${f.u_name}</td>
+                            <td>${f.reg_no}</td>
+                            <td>+${f.phone}</td>
+                            <td>${f.gender}</td>
+                            <td>${f.branch || ''}</td>
+                            <td>
+                                <img src="/media/${f.sl}.jpeg" 
+                                    alt="Photo" 
+                                    style="max-width:40px; max-height:40px;" 
+                                    class="img-thumbnail"
+                                    onerror="this.onerror=null;this.src='/media/none.jpg';">
+                            </td>
+                            <td>                                
+                                <button type="button" class="btn btn-sm btn-danger removeBtnLeft" onclick="reloadLeftTable()">R</button>
+                            </td>
+                        </tr>`;
+                    tbody.insertAdjacentHTML('beforeend', row);
+                });
+
+                offset += data.count;
+                if (data.count < limit) allLoaded_left = true; // No more rows to load
+            })
+            .finally(() => {
+                loading_left = false;
+            });
+        }
+
+        // Load first batch
+        // loadMoreDataLeft();
+
+        // // Scroll listener
+        // document.getElementById('tableContainerLeft').addEventListener('scroll', function() {
+        //     const container = this;
+        //     if (container.scrollTop + container.clientHeight >= container.scrollHeight - 50) {
+        //         loadMoreDataLeft();
+        //     }
+        // });
+        
+        function reloadLeftTable() {
+            const tbody = document.getElementById('tableBodyLeft');
+            tbody.innerHTML = '';
+            offset_left = 0;
+            allLoaded_left = false;
+            loadMoreDataLeft();
+        }
+        reloadLeftTable();
+
+    </script>
+
+    <script>
+        let offset = 0;
+        const limit = 20;
+        let loading = false;
+        let allLoaded = false;
+
+        function loadMoreData() {
+            if (loading || allLoaded) return;
+            loading = true;
+
+            fetch(`?offset=${offset}&limit=${limit}`, {
+                headers: { "X-Requested-With": "XMLHttpRequest" }
+            })
+            .then(response => response.json())
+            .then(data => {
+                const tbody = document.getElementById('tableBodyRight');
+
+                data.data.forEach(f => {
+                    const row = `
+                        <tr data-regno="${f.reg_no}">
+                            <td>${f.sl}</td>
+                            <td>${f.u_name}</td>
+                            <td>${f.reg_no}</td>
+                            <td>+${f.phone}</td>
+                            <td>${f.gender}</td>
+                            <td>${f.branch || ''}</td>
+                            <td>
+                                <img src="/media/${f.sl}.jpeg" 
+                                    alt="Photo" 
+                                    style="max-width:40px; max-height:40px;" 
+                                    class="img-thumbnail"
+                                    onerror="this.onerror=null;this.src='/media/none.jpg';">
+                            </td>
+                            <td>                                
+                                <button type="button" class="btn btn-sm btn-success searchBtnRight">Add</button>
+                            </td>
+                        </tr>`;
+                    tbody.insertAdjacentHTML('beforeend', row);
+                });
+
+                offset += data.count;
+                if (data.count < limit) allLoaded = true; // No more rows to load
+            })
+            .finally(() => {
+                loading = false;
+            });
+        }
+
+        // Load first batch
+        loadMoreData();
+
+        // Scroll listener
+        document.getElementById('tableContainerRight').addEventListener('scroll', function() {
+            const container = this;
+            if (container.scrollTop + container.clientHeight >= container.scrollHeight - 50) {
+                loadMoreData();
+            }
+        });
+    </script>
+
+</body>
+</html>
+{% endblock %}

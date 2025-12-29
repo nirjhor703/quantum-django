@@ -1,0 +1,78 @@
+{% extends "layout/base.html" %}
+{% block extra_head %}
+<style>
+    /* Hide the navbar */
+    nav.navbar {
+        display: none !important;
+    }
+
+    /* Optional: adjust top margin if navbar was taking space */
+    body {
+        padding-top: 0 !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h3 class="text-center mb-4">Attendance Report</h3>
+
+    <p><strong>Date:</strong> {{ selected_date }}</p>
+    <p><strong>Event:</strong> {{ event_name }}</p>
+
+    <table class="table table-bordered text-center">
+        <thead class="table-dark">
+            <tr>
+                <th>Reg No</th>
+                <th>Name</th>
+                <th>Gender</th>
+                <th>Branch</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for a in attendance_list %}
+            <tr>
+                <td>{{ a.reg_no.reg_no }}</td>
+                <td>{{ a.reg_no.name }}</td>
+                <td>{{ a.reg_no.gender }}</td>
+                <td>
+        {% if a.reg_no.branch %}
+            {{ a.reg_no.branch.branch }}
+        {% else %}
+            ---
+        {% endif %}
+    </td>         <!-- Branch Name -->
+        <td>{{ a.reg_no.qt_status }}</td>  
+                <td>{{ a.reg_no.qt_status }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5">No attendance records found</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="text-center mt-3">
+        <button class="btn btn-success" id="downloadPdfBtn">⬇️ Download PDF</button>
+    </div>
+</div>
+
+<!-- Include jsPDF or html2pdf for PDF download -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<script>
+document.getElementById('downloadPdfBtn').addEventListener('click', function () {
+    const element = document.body; // or wrap content in a container div
+    const opt = {
+        margin:       0.5,
+        filename:     'attendance_report_{{ selected_date }}.pdf',
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2 },
+        jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' }
+    };
+    html2pdf().set(opt).from(element).save();
+});
+</script>
+{% endblock %}

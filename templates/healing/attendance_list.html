@@ -1,0 +1,236 @@
+{% extends 'layout/base.html' %}
+{% block content %}
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Left Table -->
+            <div class="col-md-6">    
+                <form id="leftSearchForm" class="d-flex align-items-center gap-2 mb-3 flex-wrap">
+                    <label for="event" class="me-2 mb-0">Select Event:</label>
+                    <select id="event" name="event" class="form-control" style="width:auto; min-width:250px;">
+                        {% for e in events %}
+                            <option value="{{ e.id }}" {% if e.id|stringformat:"s" == selected_event_id %}selected{% endif %}>
+                                {{ e.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <label for="all_search_left" class="ms-3 me-2 mb-0">Search:</label>
+                    <input type="text" class="form-control" id="all_search_left" name="all_search_left" placeholder="Search" style="width:auto; min-width:300px;">
+
+                    <button type="submit" class="btn btn-primary" id="searchBtnLeft">Search</button>
+                </form>
+
+                <!-- <label for="event" class="me-2 mb-0">Select Event:</label>                     -->
+                <!-- <select id="event" name="event" class="form-control" style="width:auto; min-width:300px;"></select> -->
+                    <!-- {% for e in events %}
+                        <option value="{{ e.id }}">{{ e.name }}</option>
+                    {% endfor %} -->
+                <!-- </select> -->
+
+                <div class="table-responsive" style="max-height: 800px; overflow-y: auto;" id="tableContainerLeft">
+                    <table class="table table-bordered table-striped table-hover table-sm custom-border full-width-table" id="staffTableLeft">
+                        <thead class="table-dark" style="position: sticky; top: 0; z-index: 2;">
+                            <tr>
+                                <th>SL</th>
+                                <th>Date</th>                      
+                                <!-- <th>                     
+                                    <button type="button" class="btn btn-sm btn-warning removeBtnAllEventList">❌</button>
+                                </th> -->
+                            </tr>
+                        </thead>
+                        <tbody id="tableBodyLeft">
+                            <!-- {% for f in event_participant_list_all %} 
+                                <tr 
+                                    data-id="{{ f.sl }}" 
+                                    data-name="{{ f.name }}" 
+                                    data-phone="{{ f.phone }}" 
+                                    data-branch="{{ f.branch_name }}" 
+                                    data-image="/media/{{ f.sl }}.jpeg">
+                                    <td>{{ f.sl }}</td>
+                                    <td>{{ f.name }}</td>
+                                    <td>{{ f.reg_no }}</td>
+                                    <td>+{{ f.phone }}</td>
+                                    <td>{{ f.gender }}</td>
+                                    <td>{{ f.branch_name }}</td>
+                                    <td>
+                                        <img src="/media/{{ f.sl }}.jpeg" 
+                                            alt="Photo" 
+                                            style="max-width:40px; max-height:40px;" 
+                                            class="img-thumbnail"
+                                            onerror="this.onerror=null;this.src='/media/none.jpg';">
+                                    </td>
+                                </tr>
+                            {% endfor %} -->
+                        </tbody>
+                    </table>
+                </div>
+                <div>
+                    <!-- <label for="tot_row_left" class="ms-3 me-2 mb-0">Total</label> -->
+                    <input type="text" class="form-control" id="att_date" name="att_date" placeholder="Search" style="width:auto; min-width:300px;">
+                    <!-- <p>Total rows: <span id="tot_row_left">0</span></p> -->
+                </div>
+
+                <div class="c-3" style="margin-right: 10px;">
+                    <table style="margin-top:20px;" class="table table">
+                        <caption style="background:#270fa5a8; caption-side: top; color: white; font-weight: bold;">Atendence Count</caption>
+                        <tbody>
+                            <tr>
+                                <td rowspan="2">Male</td>
+                                <td>Graduate</td>
+                                <td id="male_grad" style="text-align: right;">0</td>
+                                <td rowspan="2" id="tot_male" style="text-align: right;">0</td>
+                            </tr>
+                            <tr>
+                                <td>Pro-master</td>
+                                <td id="male_pro" style="text-align: right;">0</td>
+                            </tr>
+                            <tr>
+                                <td rowspan="2">Female</td>
+                                <td>Graduate</td>
+                                <td id="female_grad" style="text-align: right;">0</td>
+                                <td rowspan="2" id="tot_female" style="text-align: right;">0</td>
+                            </tr>
+                            <tr>
+                                <td>Pro-master</td>
+                                <td id="female_pro" style="text-align: right;">0</td>
+                            </tr>
+                            <tr>
+                                <td colspan="3">Others</td>
+                                <td id="other" style="text-align: right;">0</td>
+                            </tr>
+                            <tr>
+                                <th colspan="3">Total</th>
+                                <th id="tot" style="text-align: right;">0</th>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="text-center mt-3 mb-4">
+                        <button id="printBtn" class="btn btn-success">🖨️ Print Report</button>
+                    </div>
+                </div>
+                
+            </div>
+
+            <!-- Right Table -->
+            <div class="col-md-6">
+                <form id="rightSearchForm" class="d-flex align-items-center gap-2 mb-3 flex-wrap">
+                    <label class="form-label mb-0 me-2">Search:</label>
+                    <input type="text" class="form-control" id="all_search_right" name="all_search_right" placeholder="Search" style="width:auto; min-width:200px;">
+                    <button type="submit" class="btn btn-primary" id="searchBtnRight">Search</button>
+                </form>
+
+                <div class="table-responsive" style="max-height: 800px; overflow-y: auto;" id="tableContainerRight">
+                    <table class="table table-bordered table-striped table-hover table-sm custom-border full-width-table" id="staffTableRight">
+                        <thead class="table-dark" style="position: sticky; top: 0; z-index: 2;">
+                            <tr>
+                                <th>SL</th>
+                                <th>Name</th>
+                                <th>Reg No</th>
+                                <th>Phone</th>
+                                <th>Gender</th>
+                                <th>Branch</th>
+                                <th>Photo</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBodyRight">
+                            <!-- {% for f in event_participant_list_all %} 
+                                <tr 
+                                    data-id="{{ f.sl }}" 
+                                    data-name="{{ f.name }}" 
+                                    data-phone="{{ f.phone }}" 
+                                    data-branch="{{ f.branch_name }}" 
+                                    data-image="/media/{{ f.sl }}.jpeg">
+                                    <td>{{ f.sl }}</td>
+                                    <td>{{ f.name }}</td>
+                                    <td>{{ f.reg_no }}</td>
+                                    <td>+{{ f.phone }}</td>
+                                    <td>{{ f.gender }}</td>
+                                    <td>{{ f.branch_name }}</td>
+                                    <td>
+                                        <img src="/media/{{ f.sl }}.jpeg" 
+                                            alt="Photo" 
+                                            style="max-width:40px; max-height:40px;" 
+                                            class="img-thumbnail"
+                                            onerror="this.onerror=null;this.src='/media/none.jpg';">
+                                    </td>
+                                </tr>
+                            {% endfor %} -->
+                        </tbody>
+                    </table>
+                </div>
+                <!-- <div>
+                    <p>Total rows: <span id="tot_row_right">0</span></p>
+                </div> -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Include jQuery (needed for AJAX) -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="{% static 'js/save_csrftoken.js' %}"></script>
+    <!-- <script src="{% static 'js/events/load_events.js' %}"></script> -->
+    <script src="{% static 'js/attendance_event_date_list.js' %}"></script>
+    <script src="{% static 'js/attendance_list_right.js' %}"></script>
+    <script src="{% static 'js/attendance_remove.js' %}"></script>
+    <script src="{% static 'js/attendance_count.js' %}"></script>
+    <script src="{% static 'js/attendance_count_trigger.js' %}"></script>
+    <script>
+$('#downloadCsvBtn').on('click', function() {
+    let csv = "SL,Reg No,Barcode Text,Name,Gender,Branch,Status\n";
+
+    $('#reportContainer table tbody tr').each(function(index, row) {
+        let cols = $(row).find('td');
+        if (cols.length < 7) return;
+
+        csv += [
+            index + 1,
+            $(cols[1]).text().trim(),
+            $(cols[2]).text().trim(),
+            $(cols[3]).text().trim(),
+            $(cols[4]).text().trim(),
+            $(cols[5]).text().trim(),
+            $(cols[6]).text().trim()
+        ].join(",") + "\n";
+    });
+
+    let blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    let url = URL.createObjectURL(blob);
+    let link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", "attendance_report.csv");
+    link.click();
+});
+</script>
+
+    
+    <!-- <script src="{% static 'js/tag_participant_to_event/load_table_right.js' %}"></script> -->
+    <!-- <script src="{% static 'js/tag_participant_to_event/load_table_left.js' %}"></script> -->
+    
+ 
+   <!-- <script>
+        // Add click event to table rows
+        document.querySelectorAll("#staffTableLeft tbody tr").forEach(row => {
+            row.addEventListener("click", () => {
+            document.getElementById("att_date").value = row.dataset.attn_date;
+            // document.getElementById("name").value = row.dataset.name;
+            // document.getElementById("mobile").value = row.dataset.phone;
+            // document.getElementById("branch").value = row.dataset.branch;
+            // // Photo update
+            // const imagePath = row.dataset.image ? row.dataset.image : "/media/none.jpg";
+            // document.getElementById("photo").src = imagePath;
+            });
+        });
+    </script> -->
+
+</body>
+</html>
+{% endblock %}    

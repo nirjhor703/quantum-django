@@ -1,0 +1,122 @@
+$(document).ready(function() {
+    let offset_left = 0;
+    const limit_left = 20;
+    let loading_left = false;
+    let allLoaded_left = false;
+
+    function loadMoreDataLeft() {
+        if (loading_left || allLoaded_left) return;
+        loading_left = true;
+
+        const event_id = $('#event').val();
+        const all_search_left = $('#all_search_left').val() || '';
+
+        console.log("SEARCH LEFT VALUE:", all_search_left);
+
+        $.ajax({
+            url: '/tag-participant-to-event-show-left/',
+            method: 'GET',
+            data: {
+                event: event_id,
+                offset: offset_left,
+                limit: limit_left,
+                all_search_left: all_search_left,
+            },
+            dataType: 'json',
+            success: function(response) {
+                const tbody = $('#tableBodyLeft');
+
+                // Expect response.data or response.data_left
+                const dataList = response.data || response.data_left || [];
+
+                if (dataList.length === 0) {
+                    allLoaded_left = true;
+                    if (offset_left === 0) {
+                        tbody.html('<tr><td colspan="8" class="text-center">No data found</td></tr>');
+                    }
+                    return;
+                }
+
+                $.each(dataList, function(index, item) {
+                    const row = `
+                        <tr data-regno="${item.reg_no}">
+                            <td>${item.sl}</td>
+                            <td>${item.u_name}</td>
+                            <td>${item.reg_no}</td>
+                            <td>${item.phone}</td>
+                            <td>${item.gender}</td>
+                            <td>${item.branch || ''}</td>
+                            <td>
+                                <img src="/media/${item.sl}.jpeg"
+                                    alt="Photo"
+                                    style="max-width:40px; max-height:40px;"
+                                    class="img-thumbnail"
+                                    onerror="this.onerror=null;this.src='/media/none.jpg';">
+                            </td>
+                            <td>
+                                <button type="button" class="btn btn-sm btn-danger removeBtnLeft" data-regno="${item.reg_no}">X</button>
+
+                            </td>
+                        </tr>`;
+                    tbody.append(row);
+                });
+
+                offset_left += dataList.length;
+                if (dataList.length < limit_left) allLoaded_left = true;
+            },
+            complete: function() {
+                loading_left = false;
+            },
+            error: function(xhr, status, error) {
+                alert("❌ Server error: " + error);
+            }
+        });
+    }
+
+    // ✅ Reload function
+    function reloadLeftTable() {
+        $('#tableBodyLeft').html('<tr><td colspan="8" class="text-center">Loading...</td></tr>');
+        offset_left = 0;
+        allLoaded_left = false;
+        loadMoreDataLeft();
+    }
+
+    window.reloadLeftTable = reloadLeftTable;  // ✅ make it global
+
+    // // ✅ Attach reload button
+    // $('#reloadBtnLeft').on('click', reloadLeftTable);
+
+    // ✅ Infinite scroll
+    $('#tableContainerLeft').on('scroll', function() {
+        const { scrollTop, scrollHeight, clientHeight } = this;
+        if (scrollTop + clientHeight >= scrollHeight - 10) {
+            loadMoreDataLeft();
+        }
+    });
+
+    // ✅ Example: load data initially
+    reloadLeftTable();
+
+    $(document).on('change', '#event', function() {
+        reloadLeftTable();
+    });
+
+    $(document).on('click', '#searchBtnLeft', function(e) {
+        e.preventDefault();
+        offset_left = 0;
+        allLoaded_left = false;
+        reloadLeftTable();
+    });
+
+    // ✅ Example: handle remove button click (reload after delete)
+    $(document).on('click', '.removeBtnLeft', function() {
+        const reg_no = $(this).data('regno');
+        const event_id = $('#event').val();
+
+        if (confirm('Remove this participant?')) {
+            $.post('/tag-participant-remove/', { event: event_id, reg_no: reg_no })
+            .done(() => reloadLeftTable(),reloadRightTable());
+        }
+    });
+    
+});

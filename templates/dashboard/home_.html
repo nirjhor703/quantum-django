@@ -1,0 +1,338 @@
+{% extends 'layout/base.html' %}
+{% block content %}
+
+<div class="container mt-4">
+    <div class="row">
+        <!-- Staff List (left side, bigger width) -->
+        <div class="col-md-9">
+
+            <form action="">
+                <div class="mb-3">
+                    <label for="q" 
+                        class="form-label" 
+                        style="background:#270fa5a8; color:white; text-align:center; display:block; padding:4px;">
+                        Search for QR or Reg No.
+                    </label>
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="q" name="q" placeholder="Search">
+                        <button type="submit" class="btn btn-primary">Search</button>
+                    </div>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped table-hover table-sm custom-border full-width-table" id="staffTable">                    
+                    <thead class="table-dark">
+                        <tr>
+                            <th>SL</th>
+                            <th>Name</th>
+                            <th>Reg No</th>
+                            <th>Phone</th>
+                            <th>Gender</th>
+                            <th>Branch</th>
+                            <th>Photo</th>
+
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for f in staff %}
+                        <tr 
+                            data-id="{{ f.sl }}" 
+                            data-name="{{ f.name }}" 
+                            data-phone="{{ f.phone }}" 
+                            data-branch="{{ f.branch_name }}"                            
+                            data-image="/media/{{ f.sl }}.jpeg">
+                            <td>{{ f.sl }}</td>
+                            <td>{{ f.name }}</td>
+                            <td>{{ f.reg_no }}</td>
+                            <td>+{{ f.phone }}</td>
+                            <td>{{ f.gender }}</td>
+                            <td>{{ f.branch_name }}</td>
+                            <td>
+                                <img src="/media/{{ f.sl }}.jpeg" 
+                                    alt="Photo" 
+                                    style="max-width:40px; max-height:40px;" 
+                                    class="img-thumbnail"
+                                    onerror="this.onerror=null;this.src='/media/none.jpg';">
+                                <!-- <img src="/media/{{ f.sl }}.jpeg"
+                                    onerror="this.src='/media/none.jpg'"
+                                    style="max-width:40px; max-height:40px;"
+                                    class="img-thumbnail"> -->
+                                
+                            </td>
+                            <td>
+                                <button type="button" class="btn btn-sm btn-success">Add</button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- keep your pagination here -->
+            <div class="pagination mt-3">
+                <div class="btn-group" role="group">
+
+                    {% comment %} Preserve filters in pagination links {% endcomment %}
+                    {% with request.GET.urlencode as query_params %}
+                    {% if staff.has_previous %}
+                        <a href="?{{ query_params }}&page=1" class="btn btn-outline-primary">« First</a>
+                        <a href="?{{ query_params }}&page={{ staff.previous_page_number }}" class="btn btn-outline-primary">‹ Prev</a>
+                    {% else %}
+                        <button class="btn btn-outline-secondary" disabled>« First</button>
+                        <button class="btn btn-outline-secondary" disabled>‹ Prev</button>
+                    {% endif %}
+
+                    <button class="btn btn-primary" disabled>
+                        Page {{ staff.number }} of {{ staff.paginator.num_pages }}
+                    </button>
+
+                    {% if staff.has_next %}
+                        <a href="?{{ query_params }}&page={{ staff.next_page_number }}" class="btn btn-outline-primary">Next ›</a>
+                        <a href="?{{ query_params }}&page={{ staff.paginator.num_pages }}" class="btn btn-outline-primary">Last »</a>
+                    {% else %}
+                        <button class="btn btn-outline-secondary" disabled>Next ›</button>
+                        <button class="btn btn-outline-secondary" disabled>Last »</button>
+                    {% endif %}
+                    {% endwith %}
+
+                </div>
+            </div>
+
+
+            <!-- Pagination
+            <div class="pagination">
+                <span class="step-links">
+                    {% if staff.has_previous %}
+                        <a href="?page=1" class="page-link">« first</a>
+                        <a href="?page={{ staff.previous_page_number }}" class="page-link">previous</a>
+                    {% endif %}
+
+                    <span class="current">
+                        Page {{ staff.number }} of {{ staff.paginator.num_pages }}.
+                    </span>
+
+                    {% if staff.has_next %}
+                        <a href="?page={{ staff.next_page_number }}" class="page-link">next</a>
+                        <a href="?page={{ staff.paginator.num_pages }}" class="page-link">last »</a>
+                    {% endif %}
+                </span>
+            </div>
+
+            <div class="d-flex justify-content-between mt-3">
+                {% if page > 1 %}
+                    <a href="?page={{ page|add:'-1' }}" class="btn btn-primary">Previous</a>
+                {% else %}
+                    <span class="btn btn-secondary disabled">Previous</span>
+                {% endif %}
+
+                <span>Page {{ page }}</span>
+
+                {% if staff|length == per_page %}
+                    <a href="?page={{ page|add:'1' }}" class="btn btn-primary">Next</a>
+                {% else %}
+                    <span class="btn btn-secondary disabled">Next</span>
+                {% endif %}
+            </div>
+
+            <div>
+                <nav aria-label="Page navigation">
+                    <ul class="pagination justify-content-center mt-3">
+                        {% for p in total_pages|make_list %}
+                            {% if page == forloop.counter %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ forloop.counter }}</span>
+                                </li>
+                            {% else %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ forloop.counter }}">{{ forloop.counter }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+                    </ul>
+                </nav>
+            </div>  -->
+
+
+        </div>
+
+        <!-- Attendance Count (right side, smaller width) -->
+        <div class="col-md-3">
+            <table class="table table-bordered" style="margin-top:20px;">
+                <caption style="caption-side: top; background:#270fa5a8; color:white; text-align:center;">
+                    Attendance Count
+                </caption>
+                <tbody>
+                    <tr>
+                        <td rowspan="2">Male</td>
+                        <td>Graduate</td>
+                        <td id="male_grad" class="text-end">{{ counts.male_grad }}</td>
+                        <td rowspan="2" class="text-end">{{ counts.male_grad|add:counts.male_pro }}</td>
+                    </tr>
+                    <tr>
+                        <td>Pro-master</td>
+                        <td id="male_pro" class="text-end">{{ counts.male_pro }}</td>
+                    </tr>
+                    <tr>
+                        <td rowspan="2">Female</td>
+                        <td>Graduate</td>
+                        <td id="female_grad" class="text-end">{{ counts.female_grad }}</td>
+                        <td rowspan="2" class="text-end">{{ counts.female_grad|add:counts.female_pro }}</td>
+                    </tr>
+                    <tr>
+                        <td>Pro-master</td>
+                        <td id="female_pro" class="text-end">{{ counts.female_pro }}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="3">Others</td>
+                        <td id="other" class="text-end">{{ counts.other }}</td>
+                    </tr>
+                    <tr>
+                        <th colspan="3">Total</th>
+                        <th id="tot" class="text-end">{{ counts.total }}</th>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Form (Left Side) -->
+
+            <form action="">
+                <div class="mb-3">
+                    <label for="q" class="form-label">QR or Reg No.</label>
+                    <input type="text" class="form-control" id="std_qr_regno" name="std_qr_regno" placeholder="QR or Reg No.">
+                    <button type="submit" class="btn btn-primary" id="searchBtn">Search</button>
+                </div>
+            </form>
+            <form id="staffForm">
+                <div class="mb-3">
+                    <label for="uid" class="form-label">ID</label>
+                    <input type="text" class="form-control" id="uid" name="uid" readonly>
+                </div>
+                <div class="mb-3">
+                    <label for="name" class="form-label">Name</label>
+                    <input type="text" class="form-control" id="name" name="name" readonly>
+                    <div class="card-body">
+                        <h4 class="card-title mt=1">{{ staff.name }}</h4>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label for="mobile" class="form-label">Mobile</label>
+                    <input type="text" class="form-control" id="mobile" name="mobile" readonly>
+                </div>
+                <div class="mb-3">
+                    <label for="branch" class="form-label">Branch</label>
+                    <input type="text" class="form-control" id="branch" name="branch" readonly>
+                </div>
+                <div class="mb-3 text-center">
+                    <label class="form-label">Photo</label><br>
+                    <img id="photo" src="" alt="Staff Image" class="img-thumbnail" style="max-width:200px;">
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script>
+    $(document).ready(function(){
+        // Intercept clicks on pagination links
+        $('#staff-table-container').on('click', '.pagination a', function(e){
+            e.preventDefault();  // stop page reload
+            var url = $(this).attr('href');
+
+            $.get(url, function(data){
+                // Replace table container with new page
+                $('#staff-table-container').html(data);
+            });
+        });
+    });
+</script>
+
+
+
+
+
+<script>
+    // Add click event to table rows
+    document.querySelectorAll("#staffTable tbody tr").forEach(row => {
+        row.addEventListener("click", () => {
+        document.getElementById("uid").value = row.dataset.id;
+        document.getElementById("name").value = row.dataset.name;
+        document.getElementById("mobile").value = row.dataset.phone;
+        document.getElementById("branch").value = row.dataset.branch;
+        // Photo update
+        const imagePath = row.dataset.image ? row.dataset.image : "/media/none.jpg";
+        document.getElementById("photo").src = imagePath;
+        });
+    });
+</script>    
+
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script>
+    $('#searchBtn').click(function() {
+        var qr = $('#std_qr_regno').val().trim();
+        console.log("QR/Reg No Entered:", qr);
+        
+        if (!qr) {
+            alert("Please enter a QR or Reg No.");
+            return;
+        }
+
+        // if (!qr) return;
+
+        $.ajax({
+            url: "{% url 'home' %}",  // Django URL to handle the search
+            method: "GET",
+            data: { qr_regno: qr },
+            success: function(data) {
+                if (data.found) {
+                    $('#uid').val(data.id);
+                    $('#name').val(data.name);
+                    $('#mobile').val(data.phone);
+                    $('#branch').val(data.branch_name);
+                    
+                } else {
+                    alert('Staff not found!');
+                    $('#uid, #name, #mobile, #branch').val('');
+                }
+            }
+        });
+    });
+</script>
+
+<!-- <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script>
+    $('#searchBtn').click(function() {
+        var qr = $('#std_qr_regno').val().trim();
+        console.log("QR/Reg No Entered:", qr);
+
+        if (!qr) {
+            alert("Please enter a QR or Reg No.");
+            return;
+        }
+
+        // if (!qr) return;
+
+        $.ajax({
+            url: "{% url 'home' %}",  // Django URL to handle the search
+            method: "GET",
+            data: { qr_regno: qr },
+            success: function(data) {
+                if (data.found) {
+                    $('#uid').val(data.id);
+                    $('#name').val(data.name);
+                    $('#mobile').val(data.phone);
+                    $('#branch').val(data.branch_name);
+                    $('#photo').attr('src', data.image || '/media/none.jpg');
+                } else {
+                    alert('Staff not found!');
+                    $('#uid, #name, #mobile, #branch').val('');
+                    $('#photo').attr('src', '/media/none.jpg');
+                }
+            }
+        });
+    });
+</script> -->
+
+{% endblock %}

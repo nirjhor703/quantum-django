@@ -1,0 +1,98 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Report</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Optional: your custom CSS -->
+    <link href="{% static 'css/style.css' %}" rel="stylesheet">
+</head>
+<body>
+<div class="container mt-4" id="reportContainer">
+    <h3 class="text-center mb-4">Attendance Report</h3>
+
+    <p><strong>Date:</strong> {{ selected_date }}</p>
+    <p><strong>Event:</strong> {{ event_name }}</p>
+
+    <table class="table table-bordered text-center" style="font-size:0.85rem;"> <!-- smaller font -->
+    <thead class="table-dark" style="font-size:0.9rem;"> <!-- slightly bigger header -->
+        <tr>
+            <th>SL</th>
+            <th>Reg No</th>
+            <th>Barcode</th>
+            <th>Name</th>
+            <th>Gender</th>
+            <th>Branch</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for a in attendance_list %}
+<tr>
+    <td>{{ forloop.counter }}</td>
+    <td>{{ a.reg_no }}</td>
+    <td style="text-align: center;">
+        {% if a.barcode_img %}
+            <img src="{{ a.barcode_img }}" alt="Barcode" height="50"><br>
+        {% endif %}
+        <span>{{ a.barcode_text }}</span>
+    </td>
+    <td>{{ a.name }}</td>
+    <td>{{ a.gender }}</td>
+    <td>{{ a.branch }}</td>
+    <td>{{ a.status }}</td>
+</tr>
+
+    {% empty %}
+    <tr>
+        <td colspan="7">No attendance records found</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+     {% if attendance_list %}
+    <p class="text-end mt-3"><strong>Total Participants:</strong> {{ attendance_list|length }}</p>
+    {% endif %}
+
+    <div class="text-center mt-3 mb-4">
+        <button class="btn btn-success report-btn" id="downloadPdfBtn">⬇️ Download PDF</button>
+        <a href="{% url 'attendance_new' %}" class="btn btn-primary report-btn">🔙 Back to Attendance</a>
+    </div>
+</div>
+
+<!-- JS libraries -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<script>
+document.getElementById('downloadPdfBtn').addEventListener('click', function () {
+    const element = document.getElementById('reportContainer'); // wrap your report in a div
+
+    // hide buttons before generating PDF
+    const buttons = document.querySelectorAll('.report-btn');
+    buttons.forEach(btn => btn.style.display = 'none');
+
+    const opt = {
+        margin:       0.5,
+        filename:     'attendance_report_{{ selected_date }}.pdf',
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2 },
+        jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' }
+        
+    };
+
+    html2pdf().set(opt).from(element).save().then(() => {
+        // show buttons again after PDF download
+        buttons.forEach(btn => btn.style.display = 'inline-block');
+    });
+});
+</script>
+</body>
+</html>

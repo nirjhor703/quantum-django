@@ -1,0 +1,246 @@
+{% extends 'layout/base.html' %}
+{% block content %}
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h4>ATTENDANCE</h4>
+
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-md-9">
+                <!-- Search Form -->
+
+                <div>
+                    <form method="get" id="eventForm" data-event-url="{% url 'ajax-load-event-tag' %}">
+                        <label for="att_date">Select Date:</label>
+                        <input type="date" id="att_date" name="att_date" disabled>
+                        <script>
+                            document.addEventListener('DOMContentLoaded', function() {
+                                const today = new Date().toLocaleDateString('en-CA');
+                                document.getElementById('att_date').value = today;
+                            });
+                        </script>
+                        <br><br>
+                        <label for="event">Select Event:</label>
+                        <!-- <select id="eventSelect" name="event" class="form-control" onchange="this.form.submit()"> -->
+                        <select id="event" name="event" class="form-control">
+                            <!-- {% for e in events %}
+                                <option value="{{ e.id }}">{{ e.name }}</option>
+                            {% endfor %} -->
+                        </select>
+
+                        <br>
+                        
+                        <div style="display: flex; justify-content: center;">
+                            <input type="text" id="std_qr_regno2" name="std_qr_regno2" value="{{ request.GET.std_qr_regno2 }}" placeholder="Search..." class="search-input" style="width: 800px;">                           
+                            <button type="submit" id="searchBtn">Search</button>
+                        </div>                        
+                        
+                    </form>
+                    <br>
+                    <form style="display:none;">{% csrf_token %}</form>
+                </div>
+
+                <center>
+                    <div id="staffCard" style="border:1px solid #ccc; padding:10px; width:600px;">
+                        <!-- <img id="photo" src="/media/none.jpg" width="120" style="display:block; margin:auto;"> -->
+                        <!-- <img id="photo" src="" width="120" style="display:block; margin:auto;"> -->
+                        <img id="cardPhoto" src="" alt="Staff Image" class="img-thumbnail" style="max-width:200px;">
+                        <br>
+                        <h3 id="cardName">---</h3>
+                        <!-- <p><strong>Reg No.:</strong> <span id="cardRegNo">---</span></p>
+                        <p><strong>Reg No.:</strong> <font size="10"><span id="cardRegNo1">---</span></font></p> -->
+                        <p><strong>Reg No.:</strong> <span id="cardRegNo2" style="font-size:25px;">---</span></p>
+                        <!-- <p><strong>ID:</strong> <span id="cardId">---</span></p> -->
+                        <p><strong>Mobile:</strong> <span id="cardPhone" style="font-size:25px;">---</span></p>
+                        <p><strong>Status:</strong> <span id="cardQtStatus" style="font-size:25px;">---</span></p>
+                        <p><strong>Branch:</strong> <span id="cardBranch" style="font-size:25px;">---</span></p>
+                        <p><strong></strong> <span id="cardMsg" style="font-size:25px;">---</span></p>                        
+                    </div>
+                </center>
+                
+            </div>
+
+            <div class="c-3" style="margin-right: 10px;">
+                <table style="margin-top:20px;" class="table table">
+                    <caption style="background:#270fa5a8; caption-side: top; color: white; font-weight: bold;">Atendence Count</caption>
+                    <tbody>
+                        <tr>
+                            <td rowspan="2">Male</td>
+                            <td>Graduate</td>
+                            <td id="male_grad" style="text-align: right;">0</td>
+                            <td rowspan="2" id="tot_male" style="text-align: right;">0</td>
+                        </tr>
+                        <tr>
+                            <td>Pro-master</td>
+                            <td id="male_pro" style="text-align: right;">0</td>
+                        </tr>
+                        <tr>
+                            <td rowspan="2">Female</td>
+                            <td>Graduate</td>
+                            <td id="female_grad" style="text-align: right;">0</td>
+                            <td rowspan="2" id="tot_female" style="text-align: right;">0</td>
+                        </tr>
+                        <tr>
+                            <td>Pro-master</td>
+                            <td id="female_pro" style="text-align: right;">0</td>
+                        </tr>
+                        <tr>
+                            <td colspan="3">Others</td>
+                            <td id="other" style="text-align: right;">0</td>
+                        </tr>
+                        <tr>
+                            <th colspan="3">Total</th>
+                            <th id="tot" style="text-align: right;">0</th>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="text-center mt-3 mb-4">
+                    <button id="printBtn" class="btn btn-success">🖨️ Print Report</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+
+
+    <!-- Include jQuery (needed for AJAX) -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <!-- Your custom JS -->
+    {% load static %}
+    <script>
+        const attendanceUrl = "{% url 'attendance_new' %}";
+    </script>
+    <script src="{% static 'js/events/load_events_schedule.js' %}"></script>
+    <script src="{% static 'js/save_csrftoken.js' %}"></script>
+    <script src="{% static 'js/save_attendance.js' %}"></script>
+    <script src="{% static 'js/save_attendance_temp.js' %}"></script>
+    <script src="{% static 'js/attendance.js' %}"></script>
+    <script src="{% static 'js/attendance_count.js' %}"></script>
+    <script src="{% static 'js/attendance_count_trigger.js' %}"></script>
+    <script src="{% static 'js/attendance_report.js' %}"></script>
+
+    
+
+    <script>
+    $(document).ready(function() {
+        
+        function triggerAttendanceCount() {
+            const selectedDate = $('#att_date').val();
+            const event_id = $('#event').val();
+        
+            if (event_id && selectedDate) {
+                const item_count = {
+                    event_id: event_id,
+                    date: selectedDate
+                };
+            
+                console.log("🔁 Fetching attendance count for Event:", event_id, "Date:", selectedDate);
+                AttendanceCount(item_count);
+            } else {
+                console.warn("Event ID or Date missing!");
+            }
+        }
+
+        // 🔹 When date changes
+        $('#att_date').on('change', function(e) {
+            triggerAttendanceCount();
+        });
+
+        // 🔹 When event changes
+        $('#event').on('change', function(e) {
+            triggerAttendanceCount();
+        });
+
+        // 🔹 When Search button is clicked
+        $('#searchBtn').on('click', function(e) {
+            // e.preventDefault(); // optional if you don't want full form submission
+            triggerAttendanceCount();
+        });
+
+        // 🔹 Run once on page load too
+        triggerAttendanceCount();
+
+        // 🔹 Print Button Functionality
+        $('#printBtn').on('click', function() {
+            const eventId = $('#event').val();
+            const date = $('#att_date').val();
+
+            if (!eventId || !date) {
+                alert('Please select an event and date before viewing the report.');
+                return;
+            }
+
+            // Redirect to the report page
+            window.location.href = `/attendance/report/?event_id=${eventId}&date=${date}`;
+        });
+
+    });
+</script>
+
+
+    <!-- <script>
+        $("#event").change(function(e){
+            e.preventDefault();   // stop the page from reloading
+            // var url = ("#eventForm").attr("data-event-url");
+            var eventId = $(this).val();
+            console.log("Selected Event ID:", eventId);
+            $.ajax({
+                url: "{% url 'ajax-load-event-tag' %}",   // your Django view URL
+                data: {
+                    "event": eventId
+                },
+                success: function(data){
+                    // console.log(data);
+                    $("#eventList").html(data);
+                }
+            })
+
+        })
+    </script> -->
+
+
+    <!-- <script>
+        $(document).ready(function(){
+            $('#event').click(function(e) {
+                e.preventDefault();   // stop the page from reloading
+                // var event_id = $(this).val();
+                var event_id = $('#event').val();
+                console.log(event_id);
+                $.ajax({
+                    url: "{% url 'ajax-load-event-tag' %}",
+                    data: {
+                        "event": event_id   // 🔥 Must match the key name in Django: request.GET.get("event")
+                    },
+                    success: function(data){
+                        // console.log("AJAX Response:", data);
+                        $("#eventTagList").html(data);
+                    }
+                });
+                // $.get(url, function(date, status){
+                //     $("#eventTagList").html(data);
+                // });
+
+                // $.get('/attendance/', { event: $(this).val() }, function(data) {
+                //     $('#results').html(data); // replace part of the page instead of full reload
+                // });
+            });
+        });
+    </script> -->
+
+
+
+
+
+</body>
+</html>
+{% endblock %}
