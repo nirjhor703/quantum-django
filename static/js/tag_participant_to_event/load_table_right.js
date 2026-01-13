@@ -1,4 +1,8 @@
- 
+let dataList = [];   // ✅ GLOBAL
+let currentIndex = -1;
+let offset = 0;
+let query = "";
+
 $(document).ready(function() {
     let offset_right = 0;
     const limit_right = 20;
@@ -28,7 +32,9 @@ $(document).ready(function() {
                 const tbody = $('#tableBodyRight');
 
                 // Expect response.data or response.data_right
-                const dataList = response.data || response.data_all || [];
+                const newData = response.data || response.data_all || [];
+                dataList = dataList.concat(newData);
+
 
                 if (dataList.length === 0) {
                     allLoaded_right = true;
@@ -40,7 +46,9 @@ $(document).ready(function() {
 
                 $.each(dataList, function(index, item) {
                     const row = `
-                        <tr data-regno="${item.reg_no}">
+                        <tr class="class-row"
+                            data-index="${offset_right + index}"
+                            data-regno="${item.reg_no}">
                             <td>${item.sl}</td>
                             <td>${item.u_name}</td>
                             <td>${item.reg_no}</td>
@@ -157,3 +165,121 @@ $(document).ready(function() {
 
     
 });
+
+$(document).on("click", "#tableBodyRight tr", function () {
+
+    // remove previous highlight
+    $("#tableBodyRight tr").removeClass("selected-row");
+
+    // highlight clicked row
+    $(this).addClass("selected-row");
+
+    // store index for keyboard navigation
+    currentIndex = $(this).index();
+
+    console.log("Row selected:", {
+        regno: $(this).data("regno"),
+        index: currentIndex
+    });
+});
+
+// $(document).on("click", "#tableBodyRight tr", function () {
+//     let index = $(this).data("index");
+//     if (index === undefined) return;
+
+//     // Get selected product from products array
+//     let selectedDataList = dataList[index];
+//     if (!selectedDataList) return;
+//     // Remove previous highlight
+//     $("#tableBodyRight tr").removeClass("selected-row");
+
+//     // Highlight clicked row
+//     $(this).addClass("selected-row");
+//     currentIndex = index;
+//     console.log("Selected:", selectedDataList);
+
+//     // // Set product name and price in input fields
+//     // $("#productSearch").val(selectedDataList.name);
+//     // $("#price").val(selectedDataList.cp);
+
+//     // // Focus quantity field for quick entry
+//     // $("#quantity").focus();
+// });
+
+// SINGLE KEYDOWN HANDLER → No duplicates
+$(document).on("keydown", function (e) {
+
+    let rows = $("#tableBodyRight tr");
+    if (rows.length === 0) return;
+
+    if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (currentIndex < rows.length - 1) {
+            currentIndex++;
+        } else {
+            offset += 5;
+            loadProducts(query, offset, true);
+            loadMoreDataRight();
+            currentIndex++;
+        }
+        highlightRow();
+    }
+
+    if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (currentIndex > 0) {
+            currentIndex--;
+        } else if (offset > 0) {
+            offset -= 5;
+            loadProducts(query, offset);
+            loadMoreDataRight();
+            currentIndex = 4;
+        }
+        highlightRow();
+    }
+
+    // ENTER → Select a product
+    // if (e.key === "Enter") {
+
+    //     // Quantity field e focus thakle skip
+    //     if ($("#quantity").is(":focus")) return;
+
+    //     if (currentIndex >= 0 && currentIndex < rows.length) {
+    //         e.preventDefault();
+
+    //         let selectedProduct = products[currentIndex];
+    //         let pname = selectedProduct.name;
+
+    //         // 🔥 DUPLICATE CHECK
+    //         let duplicate = false;
+    //         $("#selectedMedicineList tr").each(function () {
+    //             let existingName = $(this).find("td:eq(1)").text().trim();
+    //             if (existingName === pname) {
+    //                 duplicate = true;
+    //             }
+    //         });
+
+    //         if (duplicate) {
+    //             alert("❌ This product is already selected!");
+    //             return; // stop executing
+    //         }
+
+    //         // If not duplicate → allow selection
+    //         $("#productSearch").val(selectedProduct.name);
+    //         $("#price").val(selectedProduct.cp);
+    //         $("#quantity").focus();
+    //     }
+    // }
+
+});
+
+function highlightRow() {
+    let rows = $("#tableBodyRight tr");
+    rows.removeClass("selected-row");
+
+    if (currentIndex >= 0 && currentIndex < rows.length) {
+        let row = $(rows[currentIndex]);
+        row.addClass("selected-row");
+        row[0].scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+}

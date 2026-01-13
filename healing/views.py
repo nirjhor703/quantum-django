@@ -55,6 +55,115 @@ def edit(request):
 def hello(request):    
     return render(request,"emp/hello.html")
 
+def attendance_temp_update_form(request):
+    qr_url = request.GET.get('qr_url')
+    event_id = request.GET.get("event_id", "").strip()
+    att_date = request.GET.get('attn_date')
+    print("DEBUG --- qr_url>>>>:", qr_url)
+
+    events = Events.objects.all().order_by("name")
+
+    # return render(request,"healing/attendance_temp_update_form.html")
+    return render(request, "healing/attendance_temp_update_form.html", {
+        "qr_url": qr_url,
+        "att_date": att_date,
+        "event_id": event_id,
+        "events": events,
+
+        })
+
+def update_qr_from_temp(request):
+    if request.method == 'POST':
+        regno = request.POST.get('regno')
+        qrurl = request.POST.get('qrurl')
+
+        print("DEBUG --- regno>>>>:", regno)
+        print("DEBUG --- qr_url>>>>:", qrurl)
+
+        try:
+            # Check for duplicates
+            cursor = connection.cursor()
+            base_sql = """
+                SELECT reg_no
+                FROM user__infos
+                WHERE reg_no = %s AND qr_url = ''
+            """
+            params = [regno]
+
+            # ✅ Execute query
+            cursor.execute(base_sql, params)
+            search_regno = dictfetchall(cursor)
+
+            if len(search_regno) > 0:
+                print("DEBUG --- exists") 
+                #----------------------------------------------------------------
+                # UPDATE
+                cursor = connection.cursor()
+                base_sql = """
+                    UPDATE 
+                        user__infos
+                        SET qr_url = %s
+                    WHERE reg_no = %s AND qr_url = ''
+                """
+                params = [qrurl,regno]
+
+                # ✅ Execute query
+                cursor.execute(base_sql, params)
+                # participant_info = dictfetchall(cursor)
+                #----------------------------------------------------------------
+                # DELETE
+                cursor = connection.cursor()
+                base_sql = """
+                    DELETE 
+                    FROM attendence__temps
+                    WHERE qr_url = %s
+                """
+                params = [qrurl]
+
+                # ✅ Execute query
+                cursor.execute(base_sql, params)                
+                #----------------------------------------------------------------
+                return JsonResponse({"status": "success", "message": "✅ Update participant successfull >> QR URL {regno}"})            
+            else:
+                return JsonResponse({"status": "notfound", "message": "Invalid Reg-No or QR-URL is not empty."})            
+
+
+        except Exception as e:
+            return JsonResponse({"status": "error", "message": str(e)})
+
+
+    # return JsonResponse({
+    #     'status': 'success',
+    #     'message': f'✅ Update participant successfull >> QR URL {regno}'
+    # })
+
+
+def search_participant_regno(request):
+    regno = request.GET.get("regno", "").strip()
+
+    print("DEBUG --- regno:", regno)
+    #----------------------------------------------------------------
+    cursor = connection.cursor()
+    base_sql = """
+        SELECT 
+            ui.sl, ui.reg_no, ui.qr_url, ui.name AS u_name, ui.phone, ui.gender, ui.qt_status,
+            b.branch AS branch
+        FROM user__infos ui
+        LEFT JOIN branches b ON ui.branch = b.id
+        WHERE ui.reg_no = %s
+    """
+    params = [regno]
+
+    # ✅ Execute query
+    cursor.execute(base_sql, params)
+    participant_info = dictfetchall(cursor) 
+    #----------------------------------------------------------------
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+        return JsonResponse({
+            "participant_info": participant_info,
+        
+        })
+
 def search_participant(request):
     qr_regno = request.GET.get("qr_regno", "").strip()
     std_qr_regno = request.GET.get("std_qr_regno", "").strip()
@@ -1485,15 +1594,13 @@ def tag_with_event(request):
         }
     )
     
-from io import BytesIO
-import base64
-import treepoem
-from PIL import Image
-
 def attendance_report(request):
+
+    # Get parameters from GET request
     event_id = request.GET.get('event_id')
     date_str = request.GET.get('date')
 
+    # Initialize context
     context = {
         'attendance_list': [],
         'selected_date': date_str or '---',
@@ -1503,55 +1610,63 @@ def attendance_report(request):
     if not event_id or not date_str:
         return render(request, 'healing/attendance_report.html', context)
 
-    # Parse date
+    # Parse the date
     try:
         selected_date = datetime.strptime(date_str, '%Y-%m-%d').date()
+        context['selected_date'] = selected_date
     except ValueError:
         context['selected_date'] = 'Invalid Date'
         return render(request, 'healing/attendance_report.html', context)
-    context['selected_date'] = selected_date
 
-    event = get_object_or_404(Events, id=int(event_id))
-    context['event_name'] = event.name
+    # Fetch the event
+    try:
+        event = get_object_or_404(Events, id=int(event_id))
+        context['event_name'] = event.name
+    except ValueError:
+        context['event_name'] = 'Invalid Event ID'
+        return render(request, 'healing/attendance_report.html', context)
 
-    # Use select_related for efficiency
-    attendance_qs = Attendences.objects.filter(
-        event_id=event.id, date=selected_date
-    ).select_related('reg_no', 'reg_no__branch')
+    # Get attendance records for this event and date
+    attendance_list = Attendences.objects.filter(event_id=event.id, date=selected_date)
 
-    final_list = []
+    # Generate barcode for each participant
+    for a in attendance_list:
+        user = a.reg_no  # This is a UserInfos object
+        barcode_value = getattr(user, 'barcode', None)  # URL or None
 
-    for a in attendance_qs:
-        user = a.reg_no  # UserInfos object
+        if barcode_value:
+            try:
+                # Convert to string first
+                barcode_str = str(barcode_value)
+                # Remove protocol for safety
+                if barcode_str.startswith("http"):
+                    safe_value = barcode_str.replace("https://", "").replace("http://", "")
+                else:
+                    safe_value = barcode_str
 
-        # Generate barcode from reg_no
-        barcode_img = None
-        reg_no_value = user.reg_no
+                # Generate barcode image
+                image = treepoem.generate_barcode(
+                    barcode_type='code128',
+                    data=safe_value,
+                )
+                # 2️⃣ Resize barcode for better display
+                from PIL import Image  # make sure PIL is imported at top
+                image = image.convert('1')  # convert to black & white
+                image = image.resize((120, 80), LANCZOS)
 
-        try:
-            image = treepoem.generate_barcode(
-                barcode_type='code128',
-                data=str(reg_no_value)
-            )
-            image = image.convert('1')
-            image = image.resize((150, 60), Image.LANCZOS)
-            buffer = BytesIO()
-            image.save(buffer, format='PNG')
-            buffer.seek(0)
-            barcode_img = "data:image/png;base64," + base64.b64encode(buffer.read()).decode()
-        except Exception as e:
-            print(f"Barcode generation failed for {reg_no_value}: {e}")
+                
+                buffer = BytesIO()
+                image.save(buffer, format='PNG')
+                buffer.seek(0)
+                a.barcode_img = "data:image/png;base64," + base64.b64encode(buffer.read()).decode()
+            except Exception as e:
+                print(f"Barcode generation failed for {barcode_value}: {e}")
+                a.barcode_img = None
+        else:
+            a.barcode_img = None
 
-        final_list.append({
-            'sl': a.id,
-            'reg_no': reg_no_value,
-            'name': getattr(user, 'name', '---'),
-            'gender': getattr(user, 'gender', '---'),
-            'branch': getattr(getattr(user, 'branch', None), 'branch', '---'),
-            'status': getattr(user, 'qt_status', '---'),
-            'barcode_img': barcode_img,
-            'barcode_text': reg_no_value,
-        })
+        # Always show the registration number below the barcode
+        a.barcode_text = user.reg_no
 
-    context['attendance_list'] = final_list
+    context['attendance_list'] = attendance_list
     return render(request, 'healing/attendance_report.html', context)

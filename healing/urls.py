@@ -23,6 +23,8 @@ urlpatterns = [
     path("init-attendance-from-signature/",views.init_attendance_from_signature, name="init_attendance_from_signature"),
     path("save-attendance-from-signature/",views.save_attendance_from_signature, name="save_attendance_from_signature"),
     path("attendance-count/",views.attendance_count, name="attendance_count"),
+    path("attendance-temp-update-form/",views.attendance_temp_update_form, name="attendance-temp-update-form"),
+    # path("attendance-temp-update-form/<int:id>/",views.attendance_temp_update_form, name="attendance-temp-update-form"),
     path('save-attendance/', views.save_attendance, name='save_attendance'),
     path('save-attendance-temp/', views.save_attendance_temp, name='save_attendance_temp'),
     path('event_participant_list/', views.event_participant_list, name='event_participant_list'),
@@ -31,7 +33,6 @@ urlpatterns = [
     path("branches/",views.branches, name="branches"),    
     path("tag_with_event/",views.tag_with_event, name="tag_with_event"),
     path("load-event-tag/",views.load_event_tag, name="ajax-load-event-tag"),
-    
 
     # load events
     path("get-events/", views.get_events, name="get_events"),
@@ -49,8 +50,8 @@ urlpatterns = [
 #     path('',views.staff_list_get_image,name='staff_list_get_image'),
 #     path('staff-search/', views.staff_search, name="staff_search"),
 
-    path("search-participant/",views.search_participant, name="search_participant"),
-    path("attendance_report/", views.attendance_report, name="attendance_report"),
-    
+    path("search-participant/",views.search_participant, name="search_participant"),    
+    path("search-participant-regno/",views.search_participant_regno, name="search-participant-regno"),    
+    path("update-qr-from-temp/",views.update_qr_from_temp, name="update-qr-from-temp"),    
     
 ]

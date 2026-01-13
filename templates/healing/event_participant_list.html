@@ -130,55 +130,17 @@
     <script src="{% static 'js/events/load_events.js' %}"></script>
     <script src="{% static 'js/tag_participant_to_event.js' %}"></script>
     <script src="{% static 'js/tag_participant_remove.js' %}"></script>
+    <script src="{% static 'js/scroll_row_highlighting.js' %}"></script>
 
 
-    <!-- <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            const form = document.getElementById("searchForm");
-            const tableBody = document.getElementById("tableBody");
+    <script>
+        $(document).ready(function () {
+            // enableRowNavigation("#tableBodyLeft", "#tableContainerLeft");
 
-            form.addEventListener("submit", function (e) {
-                e.preventDefault();
-
-                const query = document.getElementById("all_search").value;
-                console.log("🔍 Sending search:", query); // (browser console)
-
-                fetch(`/event_participant_list/?all_search=${encodeURIComponent(query)}&offset=0&limit=30`, {
-                    headers: {
-                        "X-Requested-With": "XMLHttpRequest" // Django uses this to detect AJAX
-                    }
-                })
-                .then(response => response.json())
-                .then(data => {
-                    console.log("✅ Data received:", data); // (browser console)
-
-                    // Clear table body
-                    tableBody.innerHTML = "";
-
-                    // Insert new rows
-                    data.data.forEach((f, index) => {
-                        const row = `
-                            <tr>
-                                <td>${f.sl}</td>
-                                <td>${f.u_name}</td>
-                                <td>${f.reg_no}</td>
-                                <td>+${f.phone}</td>
-                                <td>${f.gender}</td>
-                                <td>${f.branch}</td>
-                                <td>
-                                    <img src="/media/${f.sl}.jpeg"
-                                        onerror="this.onerror=null;this.src='/media/none.jpg';"
-                                        style="max-width:40px; max-height:40px;"
-                                        class="img-thumbnail">
-                                </td>
-                            </tr>`;
-                        tableBody.insertAdjacentHTML('beforeend', row);
-                    });
-                })
-                .catch(error => console.error("❌ Error:", error));
-            });
+            enableRowNavigation("#tableBodyRight", "#tableContainerRight");
         });
-    </script> -->
+    </script>
+
 
     <script>
         let offset_left = 0;
@@ -222,6 +184,7 @@
 
                 offset += data.count;
                 if (data.count < limit) allLoaded_left = true; // No more rows to load
+
             })
             .finally(() => {
                 loading_left = false;
@@ -247,6 +210,9 @@
             loadMoreDataLeft();
         }
         reloadLeftTable();
+        if (offset_left === data.length) { // Check if this was the first batch loaded
+            enableRowNavigation();
+        }        
 
     </script>
 

@@ -12,7 +12,7 @@
 
     <div class="container mt-4">
         <div class="row">
-            <div class="col-md-9">
+            <div class="col-md-6">
                 <!-- Search Form -->
 
                 <div>
@@ -44,24 +44,69 @@
                     <form style="display:none;">{% csrf_token %}</form>
                 </div>
 
+
+                <div class="table-responsive" style="max-height: 800px; overflow-y: auto;" id="tableContainerLeft">
+                    <table class="table table-bordered table-striped table-hover table-sm custom-border full-width-table" id="staffTableLeft">
+                        <thead class="table-dark" style="position: sticky; top: 0; z-index: 2;">
+                            <tr>
+                                <th>SL</th>
+                                <th>QR URL</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBodyLeft">
+
+                        </tbody>
+                    </table>
+                </div>
+
             </div>
+            
+
+
+
+            <div class="col-md-6">
+                <!-- Search Form -->
+
+                <div>
+                    <form method="get" id="eventForm">
+                        
+                        <div style="display: flex; justify-content: center;">
+                            <input type="text" id="regno" name="regno" placeholder="Search..." class="search-input" style="width: 800px;">
+                            <button type="submit" id="searchBtn">Search</button>
+                        </div>
+
+                    </form>
+                    <br>
+                    <form style="display:none;">{% csrf_token %}</form>
+
+                </div>
+
+                <center>
+                    <div id="staffCard" style="border:1px solid #ccc; padding:10px; width:600px;">
+                        <!-- <img id="photo" src="/media/none.jpg" width="120" style="display:block; margin:auto;"> -->
+                        <!-- <img id="photo" src="" width="120" style="display:block; margin:auto;"> -->
+                        <img id="cardPhoto" src="" alt="Staff Image" class="img-thumbnail" style="max-width:200px;">
+                        <br>
+                        <h3 id="cardName">---</h3>
+                        <!-- <p><strong>Reg No.:</strong> <span id="cardRegNo">---</span></p>
+                        <p><strong>Reg No.:</strong> <font size="10"><span id="cardRegNo1">---</span></font></p> -->
+                        <p><strong>Reg No.:</strong> <span id="cardRegNo2" style="font-size:25px;">---</span></p>
+                        <!-- <p><strong>ID:</strong> <span id="cardId">---</span></p> -->
+                        <p><strong>Mobile:</strong> <span id="cardPhone" style="font-size:25px;">---</span></p>
+                        <p><strong>Status:</strong> <span id="cardQtStatus" style="font-size:25px;">---</span></p>
+                        <p><strong>Branch:</strong> <span id="cardBranch" style="font-size:25px;">---</span></p>
+                        <p><strong></strong> <span id="cardMsg" style="font-size:25px;">---</span></p>                        
+                    </div>
+                </center>
+
+
+            </div>
+
             
         </div>
     </div>
 
-    <div class="table-responsive" style="max-height: 800px; overflow-y: auto;" id="tableContainerLeft">
-        <table class="table table-bordered table-striped table-hover table-sm custom-border full-width-table" id="staffTableLeft">
-            <thead class="table-dark" style="position: sticky; top: 0; z-index: 2;">
-                <tr>
-                    <th>SL</th>
-                    <th>QR URL</th>
-                </tr>
-            </thead>
-            <tbody id="tableBodyLeft">
 
-            </tbody>
-        </table>
-    </div>
 
 
     <!-- Include jQuery (needed for AJAX) -->
@@ -72,6 +117,71 @@
     <script src="{% static 'js/attendance_signature.js' %}"></script>
     <script src="{% static 'js/attendance_list_from_temp.js' %}"></script>
 
+
+
+    <SCript>
+        $(document).ready(function(){
+            $('#searchBtn').click(function(e) {
+                e.preventDefault();   // stop the page from reloading
+                // var event_id = $(this).val();
+                var regno = $('#regno').val();
+                console.log("Regno-->>: ",regno);
+                
+                if (!regno) {
+                    alert("Please enter Reg No.");
+                    $('#regno').val('').focus();
+                    $('#cardRegNo2, #cardName, #cardPhone, #cardQtStatus, #cardBranch').text('---');
+                    $('#cardPhoto').attr('src', '/media/none.jpg');
+                    return;
+                }
+
+                $.ajax({
+                    url: '/search-participant-regno/',
+                    method: "GET",
+                    data: {
+                        "regno": regno,
+                    },
+                    success: function(data) {    
+                        if (data.participant_info.length > 0) {  
+                            const participant_info = data.participant_info[0];  // take the first record
+
+                            $('#cardName').text(participant_info.u_name);
+                            $('#cardRegNo2').text(participant_info.reg_no);
+                            $('#cardPhone').text(participant_info.phone);
+                            $('#cardQtStatus').text(participant_info.qt_status);
+                            $('#cardBranch').text(participant_info.branch);
+                            // $('#cardPhoto').attr('src', `/media/${data.id}.jpeg`);
+                            const img = document.getElementById("cardPhoto");
+                            img.onerror = () => { img.src = "/media/none.jpg"; };
+                            // img.src = `/media/${data.id}.jpeg`;
+                            img.src = `/media/${participant_info.sl}.jpeg`;
+
+                            $('#updateBtn').prop('disabled', false);
+                            
+                        } 
+                        else 
+                        {
+                            $('#cardRegNo2, #cardName, #cardPhone, #cardQtStatus, #cardBranch').text('--00--');
+                            $('#cardPhoto').attr('src', '/media/none.jpg');
+
+                            alert("Invalid Reg No.");
+                            $('#regno').val('').focus(); 
+                            $('#updateBtn').prop('disabled', true);
+                        }
+
+                    }
+                })
+            })
+
+            
+            
+        })
+    </SCript>
+
+
+
+
 </body>
 </html>
 {% endblock %}
+

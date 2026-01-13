@@ -8,7 +8,7 @@
             var qr = $('#std_qr_regno2').val().trim();
             const selectedDate = document.getElementById('att_date').value;
             console.log("EVENT ID:>>>>>>>",event_id);
-            console.log("QR / REGNO:>>>>>>>",qr);
+            console.log("QR / REGNO ##:>>>>>>>",qr);
             if (!qr) {
                 alert("Please enter a QR or Reg No.");
                 $('#std_qr_regno2').val('').focus();
@@ -41,7 +41,7 @@
                         
                         const item = {
                             event_id: event_id,
-                            reg_no: qr,
+                            reg_no: user.reg_no,
                             date: selectedDate
                         };
                         saveAttendance(item);
@@ -73,7 +73,7 @@
                     }
                     $('#std_qr_regno2').val('').focus();
 
-                }                
+                }
             });
         })
 

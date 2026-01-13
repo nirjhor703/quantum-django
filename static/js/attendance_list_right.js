@@ -83,7 +83,10 @@ $(document).ready(function() {
                                     onerror="this.onerror=null;this.src='/media/none.jpg';">
                             </td>
                             <td>                                
-                                <button type="button" class="btn btn-sm btn-warning removeBtnRight" data-regno="${item.reg_no}">❌</button>
+                                <button type="button" class="btn btn-sm btn-warning removeBtnRight"
+                                    data-regno="${item.reg_no}">
+                                    ❌
+                                </button>                                
                             </td>
                         </tr>`;
                     tbody.append(row);
@@ -173,8 +176,5 @@ $(document).ready(function() {
             })
         }
     });
-
-
-
         
 });

@@ -1,10 +1,10 @@
 {% extends 'layout/base.html' %}
 {% block content %}
-
+{% load static %}
 <div class="container mt-4">
     <div class="row">
         <!-- Staff List (left side, bigger width) -->
-        <div class="col-md-9">
+        <div class="col-md-6">
 
             <form action="">
                 <div class="mb-3">
@@ -20,7 +20,7 @@
                 </div>
             </form>
 
-            <div class="table-responsive">
+            <div class="table-responsive" style="max-height: 800px; overflow-y: auto;" id="tableContainerLeft"></div>
                 <table class="table table-bordered table-striped table-hover table-sm custom-border full-width-table" id="staffTable">                    
                     <thead class="table-dark">
                         <tr>
@@ -34,7 +34,7 @@
 
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody id="tableBodyLeft">
                         {% for f in staff %}
                         <tr 
                             data-id="{{ f.sl }}" 
@@ -179,7 +179,15 @@
 </div>
 
 <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
-    <script>
+<script src="{% static 'js/scroll_row_highlighting.js' %}"></script>
+<script>
+    $(document).ready(function () {
+        enableRowNavigation("#tableBodyLeft", "#tableContainerLeft");
+
+        // enableRowNavigation("#tableBodyRight", "#tableContainerRight");
+    });
+</script>
+<script>
     $(document).ready(function(){
         // Intercept clicks on pagination links
         $('#staff-table-container').on('click', '.pagination a', function(e){

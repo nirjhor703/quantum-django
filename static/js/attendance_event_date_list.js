@@ -96,22 +96,6 @@ $(document).ready(function() {
         reloadLeftTable_attendance_date();        
     });
 
-// Print Report button
-$(document).on('click', '#printBtn', function() {
-    const eventId = $('#event').val();
-    const attDate = $('#att_date').val();
-
-    if (!eventId || !attDate) {
-        alert("Please select an event and date first!");
-        return;
-    }
-
-    // Redirect to report page
-    window.location.href = `/attendance/report/?event_id=${eventId}&date=${attDate}`;
-});
-
-
-
     // $(document).on('click', '#tableBodyLeft tr', function() {
     //     const attn_date = $(this).data('attn_date');  // get value from data-attn_date
     //     $('#att_date').val(attn_date);                // set to input

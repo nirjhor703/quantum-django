@@ -47,7 +47,7 @@
                                 </th> -->
                             </tr>
                         </thead>
-                        <tbody id="tableBodyLeft">
+                        <tbody id="tableBodyLeft" tabindex="0">
                             <!-- {% for f in event_participant_list_all %} 
                                 <tr 
                                     data-id="{{ f.sl }}" 
@@ -183,35 +183,6 @@
     <script src="{% static 'js/attendance_remove.js' %}"></script>
     <script src="{% static 'js/attendance_count.js' %}"></script>
     <script src="{% static 'js/attendance_count_trigger.js' %}"></script>
-    <script>
-$('#downloadCsvBtn').on('click', function() {
-    let csv = "SL,Reg No,Barcode Text,Name,Gender,Branch,Status\n";
-
-    $('#reportContainer table tbody tr').each(function(index, row) {
-        let cols = $(row).find('td');
-        if (cols.length < 7) return;
-
-        csv += [
-            index + 1,
-            $(cols[1]).text().trim(),
-            $(cols[2]).text().trim(),
-            $(cols[3]).text().trim(),
-            $(cols[4]).text().trim(),
-            $(cols[5]).text().trim(),
-            $(cols[6]).text().trim()
-        ].join(",") + "\n";
-    });
-
-    let blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    let url = URL.createObjectURL(blob);
-    let link = document.createElement("a");
-    link.href = url;
-    link.setAttribute("download", "attendance_report.csv");
-    link.click();
-});
-</script>
-
-    
     <!-- <script src="{% static 'js/tag_participant_to_event/load_table_right.js' %}"></script> -->
     <!-- <script src="{% static 'js/tag_participant_to_event/load_table_left.js' %}"></script> -->
     
