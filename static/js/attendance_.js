@@ -176,5 +176,46 @@
                 }                
             });
         })
-    });
+
+    $("#addForm").submit(function(e){
+e.preventDefault();
+$.post("/attendance/add/",$(this).serialize(),function(res){
+ if(res.status=="success"){
+   toastr.success(res.message);
+   setTimeout(()=>location.href="/attendance/?page="+res.redirect_page,800);
+ } else toastr.warning(res.message);
+});
+});
+
+$(document).on("click",".editBtn",function(){
+ let id=$(this).data("id");
+ $.get("/attendance/get/"+id+"/",function(r){
+   $("#edit_id").val(r.id);
+   $("#edit_event").val(r.event);
+   $("#edit_date").val(r.date);
+   $("#edit_reg").val(r.reg_no);
+   $("#editModal").modal("show");
+ });
+});
+
+$("#editForm").submit(function(e){
+e.preventDefault();
+$.post("/attendance/update/",$(this).serialize(),function(res){
+ toastr.success(res.message); setTimeout(()=>location.reload(),600);
+});
+});
+
+$(document).on("click",".deleteBtn",function(){
+ if(confirm("Delete?")){
+  $.get("/attendance/delete/"+$(this).data("id")+"/",function(){
+    toastr.success("Deleted"); setTimeout(()=>location.reload(),600);
+  });
+ }
+});
+$('#rowsPerPage').change(function(){
+    let rows = $(this).val();
+    window.location.href = '?rows=' + rows; // reload page with new rows per page
+});
+
+});
 

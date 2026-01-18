@@ -52,6 +52,26 @@ urlpatterns = [
 
     path("search-participant/",views.search_participant, name="search_participant"),    
     path("search-participant-regno/",views.search_participant_regno, name="search-participant-regno"),    
-    path("update-qr-from-temp/",views.update_qr_from_temp, name="update-qr-from-temp"),    
+    path("update-qr-from-temp/",views.update_qr_from_temp, name="update-qr-from-temp"),   
+    
+    
+    path("events-schedule-list/", views.events_schedule_list, name="events-schedule-list"),
+
+    path("event-schedule/get/<int:id>/", views.get_event_schedule, name="get_event_schedule"),
+    path("event-schedule/update/", views.update_event_schedule, name="update_event_schedule"),
+    path("event-schedule/delete/<int:id>/", views.delete_event_schedule, name="delete_event_schedule"),
+    
+
+   
+    # Add attendance view
+    path('attendance/new/', views.attendance_new, name='attendance_new'),
+    path('attendance_/', views.attendance_list, name='attendance_list'),
+    
+    path('attendance/add/', views.save_attendance, name='add_attendance'),
+    path('attendance/get/<int:id>/', views.get_attendance, name='get_attendance'),
+    path('attendance/update/', views.update_attendance, name='update_attendance'),
+    path('attendance/delete/<int:id>/', views.delete_attendance, name='delete_attendance'),
+
+ 
     
 ]

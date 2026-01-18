@@ -33,26 +33,21 @@
     </thead>
     <tbody>
     {% for a in attendance_list %}
-    <tr>
-        <td>{{ forloop.counter }}</td> 
-        <td>{{ a.reg_no.reg_no }}</td>
-        <td style="text-align: center;">
-            {% if a.barcode_img %}
-                <img src="{{ a.barcode_img }}" alt="Barcode" height="50"><br>
-            {% endif %}
-            <span>{{ a.barcode_text }}</span>
-        </td>
-        <td>{{ a.reg_no.name }}</td>
-        <td>{{ a.reg_no.gender }}</td>
-        <td>
-            {% if a.reg_no.branch %}
-                {{ a.reg_no.branch.branch }}
-            {% else %}
-                ---
-            {% endif %}
-        </td>
-        <td>{{ a.reg_no.qt_status }}</td>
-    </tr>
+<tr>
+    <td>{{ forloop.counter }}</td>
+    <td>{{ a.reg_no }}</td>
+    <td style="text-align: center;">
+        {% if a.barcode_img %}
+            <img src="{{ a.barcode_img }}" alt="Barcode" height="50"><br>
+        {% endif %}
+        <span>{{ a.barcode_text }}</span>
+    </td>
+    <td>{{ a.name }}</td>
+    <td>{{ a.gender }}</td>
+    <td>{{ a.branch }}</td>
+    <td>{{ a.status }}</td>
+</tr>
+
     {% empty %}
     <tr>
         <td colspan="7">No attendance records found</td>
@@ -67,7 +62,7 @@
 
     <div class="text-center mt-3 mb-4">
         <button class="btn btn-success report-btn" id="downloadPdfBtn">⬇️ Download PDF</button>
-        <a href="{% url 'attendance_new' %}" class="btn btn-primary report-btn">🔙 Back to Attendance</a>
+        <a href="{% url 'attendance_list' %}" class="btn btn-primary report-btn">🔙 Back to Attendance</a>
     </div>
 </div>
 
@@ -90,6 +85,7 @@ document.getElementById('downloadPdfBtn').addEventListener('click', function () 
         image:        { type: 'jpeg', quality: 0.98 },
         html2canvas:  { scale: 2 },
         jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' }
+        
     };
 
     html2pdf().set(opt).from(element).save().then(() => {

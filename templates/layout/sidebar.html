@@ -1,0 +1,46 @@
+<!-- layout/sidebar.html -->
+<div class="sidebar d-flex flex-column p-3">
+    <h4 class="text-center mb-4"></h4>
+
+    <ul class="nav nav-pills flex-column gap-1" style="margin-top: 50px;>
+        <li class="nav-item">
+            <a href="{% url 'home' %}" class="nav-link text-white">🏠 Home</a>
+        </li>
+
+        <li class="nav-item">
+            <a href="{% url 'branches' %}" class="nav-link text-white">🏢 Branches</a>
+        </li>
+
+        <!-- Attendance -->
+        <li class="nav-item">
+            <a class="nav-link text-white" data-bs-toggle="collapse" href="#attendanceMenu">🕒 Attendance ▾</a>
+            <div class="collapse ps-3" id="attendanceMenu">
+                <a href="{% url 'attendance_list' %}" class="nav-link text-white">Attendance New</a>
+                <a href="{% url 'init_attendance_from_signature' %}" class="nav-link text-white">From Signature</a>
+                <a href="{% url 'init_attendance_from_temp' %}" class="nav-link text-white">From Temp</a>
+                <a href="{% url 'init_attendance_list' %}" class="nav-link text-white">Attendance List</a>
+                <a href="{% url 'attendance' %}" class="nav-link text-white">Add Participant</a>
+                <a href="{% url 'tag_participant_to_event_show' %}" class="nav-link text-white">Event Participant</a>
+                <a href="{% url 'event_schedule' %}" class="nav-link text-white">Event Schedule</a>
+            </div>
+        </li>
+
+        <!-- Search -->
+        <li class="nav-item">
+            <a class="nav-link text-white" data-bs-toggle="collapse" href="#searchMenu">🔍 Search ▾</a>
+            <div class="collapse ps-3" id="searchMenu">
+                <a href="{% url 'search_participant' %}" class="nav-link text-white">Search Participant</a>
+                <a href="{% url 'event_participant_list' %}" class="nav-link text-white">Event Participant List</a>
+            </div>
+        </li>
+
+        <!-- Event -->
+        <li class="nav-item">
+            <a class="nav-link text-white" data-bs-toggle="collapse" href="#eventMenu">📅 Event ▾</a>
+            <div class="collapse ps-3" id="eventMenu">
+                <a href="{% url 'tag_with_event' %}" class="nav-link text-white">Tag With Event</a>
+                <a href="{% url 'events_home' %}" class="nav-link text-white">Event List</a>
+            </div>
+        </li>
+    </ul>
+</div>

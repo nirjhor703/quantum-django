@@ -273,3 +273,12 @@
     background-color: #293277 !important; /* green */
     color: #fff !important;
 }
+
+.custom-wide-modal {
+    max-width: 60% !important;
+}
+/* Selected option bold */
+.selected-bold option:checked {
+    font-weight: 700;
+}
+

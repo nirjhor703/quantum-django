@@ -1,0 +1,103 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+{% block content %}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+
+<div class="container mt-4">
+
+    <!-- Header + Add Attendance Button -->
+    <div class="d-flex justify-content-between mb-3">
+        <a href="{% url 'attendance_new' %}" class="btn btn-success">+ Add Attendance</a>
+
+
+        <input type="text" id="searchInput" class="form-control w-25 global-search" placeholder="Search...">
+    </div>
+
+    <!-- Include Attendance Form if Add -->
+    {% if request.GET.add %}
+        {% include "healing/attendance_new.html" %}
+        <hr>
+    {% endif %}
+
+    <!-- Rows Per Page -->
+    <div class="mb-2">
+        Show 
+        <select id="rowsPerPage" class="form-select d-inline-block w-auto">
+            <option value="15" {% if rows_per_page == 15 %}selected{% endif %}>15</option>
+            <option value="30" {% if rows_per_page == 30 %}selected{% endif %}>30</option>
+            <option value="50" {% if rows_per_page == 50 %}selected{% endif %}>50</option>
+            <option value="100" {% if rows_per_page == 100 %}selected{% endif %}>100</option>
+            <option value="500" {% if rows_per_page == 500 %}selected{% endif %}>500</option>
+        </select>
+    </div>
+
+    <!-- Attendance Table -->
+    <table class="table table-bordered table-hover text-center table-sm filter-table">
+        <thead class="table-white">
+            <tr>
+                <th>SL</th>
+                <th>Event Name</th>
+                <th>Date</th>
+                <th>Registration</th>
+                <th>Attendance Time</th>
+                <th>Action</th>
+            </tr>
+            <tr>
+                <th></th>
+                <th><input class="form-control form-control-sm column-filter" data-col="1" placeholder="Search Event"></th>
+                <th><input class="form-control form-control-sm column-filter" data-col="2" placeholder="Search Date"></th>
+                <th><input class="form-control form-control-sm column-filter" data-col="3" placeholder="Search Registration"></th>
+                <th></th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if attendances %}
+                {% for a in attendances %}
+                <tr>
+                    <td>{{ forloop.counter0|add:attendances.start_index }}</td>
+                    <td>{{ a.event.name }}</td>
+                    <td>{{ a.date }}</td>
+                    <td>{{ a.reg_no.reg_no }}</td>
+                    <td>{{ a.added_at|date:"H:i:s" }}</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary editBtn" data-id="{{ a.id }}">Edit</button>
+                        <button class="btn btn-sm btn-danger deleteBtn" data-id="{{ a.id }}">Delete</button>
+                    </td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr>
+                    <td colspan="6" class="text-center">No attendance found</td>
+                </tr>
+            {% endif %}
+        </tbody>
+    </table>
+
+    <!-- Pagination -->
+    <nav>
+    <ul class="pagination pagination-sm justify-content-center">
+    {% if attendances.has_previous %}
+    <li class="page-item"><a class="page-link" href="?page={{ attendances.previous_page_number }}&rows={{ rows_per_page }}">Prev</a></li>
+    {% endif %}
+
+    <li class="page-item disabled"><span class="page-link">Page {{ attendances.number }}</span></li>
+
+    {% if attendances.has_next %}
+    <li class="page-item"><a class="page-link" href="?page={{ attendances.next_page_number }}&rows={{ rows_per_page }}">Next</a></li>
+    {% endif %}
+    </ul>
+    </nav>
+
+
+</div>
+
+<!-- JS -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+<script src="{% static 'js/attendance_.js' %}"></script>
+<script src="{% static 'js/common-table-filter.js' %}"></script>
+
+
+{% endblock %}

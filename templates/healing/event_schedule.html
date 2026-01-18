@@ -1,83 +1,158 @@
 {% extends 'layout/base.html' %}
-{% block content %}
 {% load static %}
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    <h4>EVENT SCHEDULE</h4>
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+<div class="container mt-3">
 
-    <div class="container mt-4">
-        <div class="row">
-            <div class="col-md-9">
-                <!-- Search Form -->
+<div class="card shadow-sm">
+<div class="d-flex justify-content-between mb-3">
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal">+ Schedule an Event</button>
+    <input type="text" id="searchInput" class="form-control w-25 global-search" placeholder="Search...">
+</div>
+<div class="card-body">
 
-                <div>
-                    <form method="get" id="eventForm" data-event-url="{% url 'ajax-load-event-tag' %}">
-                        
-                        <label for="event">Select Event:</label>
-                        <!-- <select id="eventSelect" name="event" class="form-control" onchange="this.form.submit()"> -->
-                        <select id="event" name="event" class="form-control">
-                            <!-- {% for e in events %}
-                                <option value="{{ e.id }}">{{ e.name }}</option>
-                            {% endfor %} -->
-                        </select>
+<h5 class="text-center mb-3">EVENT SCHEDULE</h5>
 
-                        <br>
-                        
-                        <label for="schedule_date">Schedule Date:</label>
-                        <input type="date" id="schedule_date" name="schedule_date">
-                        <script>
-                            document.addEventListener('DOMContentLoaded', function() {
-                                const today = new Date().toLocaleDateString('en-CA');
-                                document.getElementById('schedule_date').value = today;
-                            });
-                        </script>
-                        <br><br>
+<table class="table table-bordered table-hover text-center filter-table table-sm">
+<thead class="table-light">
+<tr>
+    <th width="60">SL</th>
+    <th>Event</th>
+    <th>Date</th>
+    <th width="120">Action</th>
+</tr>
+<tr>
+    <th></th>
+    <th><input class="form-control form-control-sm column-filter" data-col="1" placeholder="Search Event"></th>
+    <th><input class="form-control form-control-sm column-filter" data-col="2" placeholder="Search Date"></th>
+    <th></th>
+</tr>
+</thead>
+    <div>
+        <label>Show 
+            <select id="rowsPerPage" class="form-select d-inline-block w-auto">
+                <option value="15" {% if rows_per_page == 15 %}selected{% endif %}>15</option>
+                <option value="30" {% if rows_per_page == 30 %}selected{% endif %}>30</option>
+                <option value="50" {% if rows_per_page == 50 %}selected{% endif %}>50</option>
+                <option value="100" {% if rows_per_page == 100 %}selected{% endif %}>100</option>
+                <option value="500" {% if rows_per_page == 500 %}selected{% endif %}>500</option>
+            </select> 
+</div>
 
-                        <button type="submit" id="saveBtn">Save</button>                     
-                        
-                    </form>
-                    <br>
-                    <form style="display:none;">{% csrf_token %}</form>
-                </div>
+<tbody>
+{% for e in schedules %}
+<tr id="row{{ e.id }}">
+    <td>{{ forloop.counter0|add:schedules.start_index }}</td>
+    <td>{{ e.event.name }}</td>
+    <td>{{ e.date }}</td>
+    <td>
+        <button class="btn btn-sm btn-primary editBtn" data-id="{{ e.id }}">Edit</button>
+        <button class="btn btn-sm btn-danger deleteBtn" data-id="{{ e.id }}">Delete</button>
+    </td>
+</tr>
+{% empty %}
+<tr><td colspan="4">No schedules found</td></tr>
+{% endfor %}
+</tbody>
+</table>
 
-                <center>
-                    <div id="staffCard" style="border:1px solid #ccc; padding:10px; width:600px;">
-                        <!-- <img id="photo" src="/media/none.jpg" width="120" style="display:block; margin:auto;"> -->
-                        <!-- <img id="photo" src="" width="120" style="display:block; margin:auto;"> -->
-                        <img id="cardPhoto" src="" alt="Staff Image" class="img-thumbnail" style="max-width:200px;">
-                        <br>
-                        <h3 id="cardName">---</h3>
-                        <!-- <p><strong>Reg No.:</strong> <span id="cardRegNo">---</span></p>
-                        <p><strong>Reg No.:</strong> <font size="10"><span id="cardRegNo1">---</span></font></p> -->
-                        <p><strong>Reg No.:</strong> <span id="cardRegNo2" style="font-size:25px;">---</span></p>
-                        <!-- <p><strong>ID:</strong> <span id="cardId">---</span></p> -->
-                        <p><strong>Mobile:</strong> <span id="cardPhone" style="font-size:25px;">---</span></p>
-                        <p><strong>Status:</strong> <span id="cardQtStatus" style="font-size:25px;">---</span></p>
-                        <p><strong>Branch:</strong> <span id="cardBranch" style="font-size:25px;">---</span></p>
-                        <p><strong></strong> <span id="cardMsg" style="font-size:25px;">---</span></p>                        
-                    </div>
-                </center>
-                
-            </div>
+<!-- Pagination -->
+<nav>
+<ul class="pagination pagination-sm justify-content-center">
+{% if schedules.has_previous %}
+<li class="page-item"><a class="page-link" href="?page={{ schedules.previous_page_number }}&rows={{ rows_per_page }}">Prev</a></li>
+{% endif %}
+<li class="page-item disabled"><span class="page-link">Page {{ schedules.number }}</span></li>
+{% if schedules.has_next %}
+<li class="page-item"><a class="page-link" href="?page={{ schedules.next_page_number }}&rows={{ rows_per_page }}">Next</a></li>
+{% endif %}
+</ul>
+</nav>
 
-            
-            
-        </div>
-    </div>
+</div>
+</div>
+</div>
 
-    <!-- Include jQuery (needed for AJAX) -->
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<!-- ADD MODAL -->
+<div class="modal fade" id="addModal" data-bs-backdrop="static" data-bs-keyboard="false">
+<div class="modal-dialog modal-xl custom-wide-modal">
+<form id="addForm" class="modal-content">{% csrf_token %}
+<div class="modal-header py-2">
+    <h6 class="modal-title">Add Schedule</h6>
 
-    <script src="{% static 'js/save_csrftoken.js' %}"></script>
-    <script src="{% static 'js/events/load_events.js' %}"></script>
-    <script src="{% static 'js/save_event_schedule.js' %}"></script>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+</div>
+
+<div class="modal-body">
+
+<label>Event</label>
+<select id="event" name="event" class="form-control">
+  <option value="">Select Event</option>
+  {% for ev in events %}
+    <option value="{{ ev.id }}">{{ ev.name }}</option>
+  {% endfor %}
+</select>
 
 
-</body>
-</html>
+<label>Date</label>
+<input type="date" id="schedule_date" name="date" class="form-control form-control-sm" required>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const today = new Date().toLocaleDateString('en-CA');
+    document.getElementById('schedule_date').value = today;
+});
+</script>
+
+</div>
+<div class="modal-footer p-2">
+<button class="btn btn-success btn-sm">Save</button>
+</div>
+</form>
+</div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal fade" id="editModal" data-bs-backdrop="static" data-bs-keyboard="false">
+<div class="modal-dialog modal-xl custom-wide-modal">
+<form id="editForm" class="modal-content">{% csrf_token %}
+<input type="hidden" id="edit_id" name="id">
+<div class="modal-header py-2">
+    <h6 class="modal-title">Edit Schedule</h6>
+
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+</div>
+
+<div class="modal-body">
+
+<label>Event</label>
+<select id="edit_event" name="event" class="form-control form-control-sm mb-2" required>
+
+<option value="">Select Event</option>
+{% for ev in events %}
+<option value="{{ ev.id }}">{{ ev.name }}</option>
+{% endfor %}
+</select>
+
+<label>Date</label>
+<input type="date" id="edit_date" name="date" class="form-control form-control-sm" required>
+
+</div>
+<div class="modal-footer p-2">
+<button class="btn btn-primary btn-sm">Update</button>
+</div>
+</form>
+</div>
+</div>
+
+{% block extra_js %}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js">
+</script> <script src="{% static 'js/save_csrftoken.js' %}"></script>
+<script src="{% static 'js/save_event_schedule.js' %}"></script>
+<script src="{% static 'js/common-table-filter.js' %}"></script>
+<script src="{% static 'js/events/load_events.js' %}"></script>
+<script src="{% static 'js/events/events_schedule_list.js' %}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+{% endblock %}
+
 {% endblock %}

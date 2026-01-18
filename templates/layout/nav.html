@@ -20,14 +20,22 @@
             Attendance
           </a>
           <ul class="dropdown-menu">
-            <li><a class="dropdown-item" href="{% url 'attendance_new' %}">Attendance New</a></li>
+            <li><a class="dropdown-item" href="{% url 'attendance_list' %}">Attendance New</a></li>
+
+
             <li><a class="dropdown-item" href="{% url 'init_attendance_from_signature' %}">Attendance From Signature</a></li>
             <li><a class="dropdown-item" href="{% url 'init_attendance_from_temp' %}">Attendance From Temp</a></li>
             <li><a class="dropdown-item" href="{% url 'init_attendance_list' %}">Attendance List</a></li>
             <li><hr class="dropdown-divider"></li>
             <li><a class="dropdown-item" href="{% url 'attendance' %}">Add Participant to Event From List</a></li>
             <li><a class="dropdown-item" href="{% url 'tag_participant_to_event_show' %}">Event Participant List</a></li>
-            <li><a class="dropdown-item" href="{% url 'event_schedule' %}">Event Schedule</a></li>
+            <li>
+                <a class="dropdown-item" href="{% url 'event_schedule' %}">
+                    Event Schedule
+                </a>
+
+            </li>
+
           </ul>
         </li>
         <li class="nav-item dropdown">

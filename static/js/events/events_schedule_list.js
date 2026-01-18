@@ -138,5 +138,9 @@ $(document).ready(function() {
             });
         }
     });
+$('#rowsPerPage').change(function(){
+    let rows = $(this).val();
+    window.location.href = '?rows=' + rows; // reload page with new rows per page
+});
 
 });

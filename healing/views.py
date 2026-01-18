@@ -350,44 +350,107 @@ def save_attendance_from_signature(request):
     return JsonResponse({'status': 'error', 'message': 'Invalid request method'})
 
 
+from django.core.paginator import Paginator
+from django.utils import timezone
+from django.http import JsonResponse
+from .models import EventSchedules, Events
+
 def event_schedule(request):
-    selected_event_id = None
-    schedule_date = None
+
+    rows = int(request.GET.get("rows", 15))  # set default rows
 
     if request.method == "POST":
-        selected_event_id = request.POST.get("event", "").strip()
-        schedule_date = request.POST.get('date')
+        selected_event_id = request.POST.get("event")
+        schedule_date = request.POST.get("date")
 
-        print("DEBUG --- events:", selected_event_id)
+        if EventSchedules.objects.filter(event_id=selected_event_id, date=schedule_date).exists():
+            return JsonResponse({"status":"exists","message":"Already exists!"})
 
-        try:
-            # Check for duplicates
-            exists = EventSchedules.objects.filter(
-                event_id = selected_event_id,
-                date = schedule_date,
-            ).exists()
+        EventSchedules.objects.create(
+            event_id = selected_event_id,
+            date = schedule_date,
+            status = 0,
+            added_at = timezone.now()
+        )
 
-            if exists:
-                print("DEBUG --- exists")
-                return JsonResponse({"status": "exists", "message": "Event schedule already exists."})                
+        # paginator for last page
+        schedules_qs = EventSchedules.objects.all().order_by('id')
+        paginator = Paginator(schedules_qs, rows)
+        last_page = paginator.num_pages
 
-            # Save new record
-            EventSchedules.objects.create(
-                event_id = selected_event_id,
-                date = schedule_date,
-                status = 0,
-            )
-            print("DEBUG --- success")
-            return JsonResponse({"status": "success", "message": "Saved successfully!!"})            
-        except Exception as e:
-            return JsonResponse({"status": "error", "message": str(e)})
+        return JsonResponse({
+            "status":"success",
+            "message":"Saved successfully!",
+            "redirect_page": last_page  # 🔹 add last_page here
+        })
 
-    
+
+    # ------------------ GET block ------------------
+    page = request.GET.get("page", 1)
+    schedules_qs = EventSchedules.objects.select_related('event').order_by('id')
+    paginator = Paginator(schedules_qs, rows)
+    schedules = paginator.get_page(page)
+
+    events = Events.objects.filter(status=1)
+
     return render(request, "healing/event_schedule.html", {
-        "event": selected_event_id,
-        "date": schedule_date,
+        "schedules": schedules,     # for template loop
+        "events": events,
+        "rows_per_page": rows
     })
 
+
+def events_schedule_list(request):
+    rows = int(request.GET.get("limit", 20))
+    offset = int(request.GET.get("offset", 0))
+    
+    schedules_qs = EventSchedules.objects.select_related('event').order_by('id')
+    paginator = Paginator(schedules_qs, rows)
+
+    # calculate last page
+    last_page = paginator.num_pages
+
+    page = request.GET.get("page")
+    if not page:
+        page = last_page   # show last page by default
+    schedules = paginator.get_page(page)
+
+    total = schedules_qs.count()
+    schedules = schedules_qs[offset:offset+rows]
+
+    data = [{
+        "id": e.id,
+        "event": e.event.name,
+        "date": str(e.date)
+    } for e in schedules]
+
+    return JsonResponse({"total": total, "rows": data, "redirect_page": last_page})
+
+    
+def get_event_schedule(request, id):
+    e = get_object_or_404(EventSchedules, id=id)
+    return JsonResponse({
+        "id": e.id,
+        "event": e.event_id,
+        "date": str(e.date)
+    })
+
+def update_event_schedule(request):
+    if request.method=="POST":
+        eid = request.POST.get("id")
+        e = get_object_or_404(EventSchedules, id=eid)
+        e.event_id = request.POST.get("event")
+        e.date = request.POST.get("date")
+        e.updated_at = timezone.now()
+        e.save()
+        return JsonResponse({"status":"success","message":"Updated!"})
+
+def delete_event_schedule(request, id):
+    e = get_object_or_404(EventSchedules, id=id)
+    e.delete()
+    return JsonResponse({"status":"success"})
+
+    
 def tag_participant_to_event_show(request):
     selected_event_id = request.GET.get("event", "").strip()
     all_search_left = request.GET.get('all_search_left', '').strip()
@@ -983,8 +1046,71 @@ def event_participant_list_for_left(request):
     # return render(request, "healing/event_participant_list.html", {
     #     "event_participant_list_for_left": event_participant_list_for_left,
     # })
+# views.py
+def attendance_list(request):
+    rows = int(request.GET.get("rows", 15))
+    page = request.GET.get("page", 1)
+
+    qs = Attendences.objects.select_related("event","reg_no").order_by("-id")
+    paginator = Paginator(qs, rows)
+    attendances = paginator.get_page(page)
+
+    events = Events.objects.filter(status=1)
+    users = UserInfos.objects.filter(status="Active")
+
+    return render(request, "healing/attendance_list_.html", {
+        "attendances": attendances,
+        "events": events,
+        "users": users,
+        "rows_per_page": rows
+    })
+
+def get_attendance(request, id):
+    att = get_object_or_404(Attendences, id=id)
+    return JsonResponse({
+        "id": att.id,
+        "event": att.event.id,
+        "reg_no": att.reg_no.id,
+        "date": str(att.date)
+    })
 
 
+
+
+def attendance_add(request):
+    if request.method=="POST":
+        event_id = request.POST["event"]
+        date = request.POST["date"]
+        reg_no = request.POST["reg_no"]
+
+        if Attendences.objects.filter(event_id=event_id,date=date,reg_no_id=reg_no).exists():
+            return JsonResponse({"status":"exists","message":"Already marked!"})
+
+        Attendences.objects.create(
+            event_id=event_id,
+            date=date,
+            reg_no_id=reg_no,
+            added_at=timezone.now()
+        )
+
+        rows = int(request.GET.get("rows",15))
+        last_page = Paginator(Attendences.objects.all(),rows).num_pages
+        return JsonResponse({"status":"success","message":"Attendance added","redirect_page":last_page})
+def update_attendance(request):
+    if request.method == "POST":
+        att_id = request.POST.get("id")
+        att = get_object_or_404(Attendences, id=att_id)
+        att.event_id = request.POST.get("event_id")
+        att.reg_no_id = request.POST.get("reg_no")
+        att.date = request.POST.get("date")
+        att.save()
+        return JsonResponse({"status": "success", "message": "Updated successfully!!"})
+
+
+def delete_attendance(request, id):
+    att = get_object_or_404(Attendences, id=id)
+    att.delete()
+    return JsonResponse({"status": "success"})
 def attendance_new(request):
     print("🎯 AJAX HIT:", request.GET)
     cursor = connection.cursor()
@@ -1069,8 +1195,7 @@ def attendance_new(request):
 
     return render(request, "healing/attendance_new.html", {
         "event_tag_list": event_tag_list,
-        "attendance_check_list": attendance_check_list,    
-        # "selected_event_id": selected_event_id,
+        "attendance_check_list": attendance_check_list,  
         # "q": q,
     })
 
@@ -1595,12 +1720,9 @@ def tag_with_event(request):
     )
     
 def attendance_report(request):
-
-    # Get parameters from GET request
     event_id = request.GET.get('event_id')
     date_str = request.GET.get('date')
 
-    # Initialize context
     context = {
         'attendance_list': [],
         'selected_date': date_str or '---',
@@ -1610,63 +1732,55 @@ def attendance_report(request):
     if not event_id or not date_str:
         return render(request, 'healing/attendance_report.html', context)
 
-    # Parse the date
+    # Parse date
     try:
         selected_date = datetime.strptime(date_str, '%Y-%m-%d').date()
-        context['selected_date'] = selected_date
     except ValueError:
         context['selected_date'] = 'Invalid Date'
         return render(request, 'healing/attendance_report.html', context)
+    context['selected_date'] = selected_date
 
-    # Fetch the event
-    try:
-        event = get_object_or_404(Events, id=int(event_id))
-        context['event_name'] = event.name
-    except ValueError:
-        context['event_name'] = 'Invalid Event ID'
-        return render(request, 'healing/attendance_report.html', context)
+    event = get_object_or_404(Events, id=int(event_id))
+    context['event_name'] = event.name
 
-    # Get attendance records for this event and date
-    attendance_list = Attendences.objects.filter(event_id=event.id, date=selected_date)
+    # Use select_related for efficiency
+    attendance_qs = Attendences.objects.filter(
+        event_id=event.id, date=selected_date
+    ).select_related('reg_no', 'reg_no__branch')
 
-    # Generate barcode for each participant
-    for a in attendance_list:
-        user = a.reg_no  # This is a UserInfos object
-        barcode_value = getattr(user, 'barcode', None)  # URL or None
+    final_list = []
 
-        if barcode_value:
-            try:
-                # Convert to string first
-                barcode_str = str(barcode_value)
-                # Remove protocol for safety
-                if barcode_str.startswith("http"):
-                    safe_value = barcode_str.replace("https://", "").replace("http://", "")
-                else:
-                    safe_value = barcode_str
+    for a in attendance_qs:
+        user = a.reg_no  # UserInfos object
 
-                # Generate barcode image
-                image = treepoem.generate_barcode(
-                    barcode_type='code128',
-                    data=safe_value,
-                )
-                # 2️⃣ Resize barcode for better display
-                from PIL import Image  # make sure PIL is imported at top
-                image = image.convert('1')  # convert to black & white
-                image = image.resize((120, 80), LANCZOS)
+        # Generate barcode from reg_no
+        barcode_img = None
+        reg_no_value = user.reg_no
 
-                
-                buffer = BytesIO()
-                image.save(buffer, format='PNG')
-                buffer.seek(0)
-                a.barcode_img = "data:image/png;base64," + base64.b64encode(buffer.read()).decode()
-            except Exception as e:
-                print(f"Barcode generation failed for {barcode_value}: {e}")
-                a.barcode_img = None
-        else:
-            a.barcode_img = None
+        try:
+            image = treepoem.generate_barcode(
+                barcode_type='code128',
+                data=str(reg_no_value)
+            )
+            image = image.convert('1')
+            image = image.resize((150, 60), Image.LANCZOS)
+            buffer = BytesIO()
+            image.save(buffer, format='PNG')
+            buffer.seek(0)
+            barcode_img = "data:image/png;base64," + base64.b64encode(buffer.read()).decode()
+        except Exception as e:
+            print(f"Barcode generation failed for {reg_no_value}: {e}")
 
-        # Always show the registration number below the barcode
-        a.barcode_text = user.reg_no
+        final_list.append({
+            'sl': a.id,
+            'reg_no': reg_no_value,
+            'name': getattr(user, 'name', '---'),
+            'gender': getattr(user, 'gender', '---'),
+            'branch': getattr(getattr(user, 'branch', None), 'branch', '---'),
+            'status': getattr(user, 'qt_status', '---'),
+            'barcode_img': barcode_img,
+            'barcode_text': reg_no_value,
+        })
 
-    context['attendance_list'] = attendance_list
+    context['attendance_list'] = final_list
     return render(request, 'healing/attendance_report.html', context)
