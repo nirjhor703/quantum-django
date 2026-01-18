@@ -3,7 +3,10 @@ from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.utils import timezone
 from .models import Events
+from django.contrib.auth.decorators import login_required
 
+
+@login_required(login_url='login')
 def events_home(request):
     """Render event list page with existing events"""
     data = Events.objects.all().order_by('-id') 

@@ -1,0 +1,80 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Attendance System | Register</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<div class="login-container">
+    <div class="login-card">
+        <h1 class="login-header">Quantum Attendance System</h1>
+
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <p class="message {{ message.tags }}">{{ message }}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+
+            {% comment %} <!-- Username -->
+            <div class="input-group">
+                <label for="username">Username </label>
+                <input type="text" id="username" name="username"
+                       placeholder="Enter username"
+                       value="{{ request.POST.username|default:'' }}" >
+            </div> {% endcomment %}
+
+            <!-- Email -->
+            <div class="input-group">
+                <label for="email">Email *</label>
+                <input type="email" id="email" name="email"
+                       placeholder="Enter email"
+                       value="{{ request.POST.email|default:'' }}" required>
+            </div>
+
+            <!-- First Name -->
+            <div class="input-group">
+                <label for="first_name">First Name</label>
+                <input type="text" id="first_name" name="first_name"
+                       placeholder="Enter first name"
+                       value="{{ request.POST.first_name|default:'' }}" >
+            </div>
+
+            <!-- Last Name -->
+            <div class="input-group">
+                <label for="last_name">Last Name</label>
+                <input type="text" id="last_name" name="last_name"
+                       placeholder="Enter last name"
+                       value="{{ request.POST.last_name|default:'' }}" >
+            </div>
+
+            <!-- Password -->
+            <div class="input-group">
+                <label for="password">Password *</label>
+                <input type="password" id="password" name="password" placeholder="Enter password" required>
+            </div>
+
+            <!-- Confirm Password -->
+            <div class="input-group">
+                <label for="password2">Confirm Password *</label>
+                <input type="password" id="password2" name="password2" placeholder="Confirm password" required>
+            </div>
+
+            <button type="submit" class="login-btn">Register</button>
+        </form>
+
+        <p class="register-link">
+            Already have an account? <a href="{% url 'login' %}">Login here</a>
+        </p>
+    </div>
+</div>
+</body>
+</html>

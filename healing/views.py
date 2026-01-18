@@ -507,8 +507,8 @@ def tag_participant_to_event_show(request):
         params.extend([f'%{all_search_left}%', f'%{all_search_left}%', f'%{all_search_left}%', f'%{all_search_left}%'])
 
     # ✅ Add order and pagination
-    base_sql += " ORDER BY ui.sl ASC OFFSET %s ROWS FETCH NEXT %s ROWS ONLY"
-    params.extend([offset, limit])
+    base_sql += " ORDER BY ui.sl ASC LIMIT %s OFFSET %s"
+    params.extend([limit, offset])
 
     # ✅ Execute query
     cursor.execute(base_sql, params)
@@ -551,8 +551,8 @@ def tag_participant_to_event_show(request):
         params.extend([f'%{all_search_right}%', f'%{all_search_right}%', f'%{all_search_right}%', f'%{all_search_right}%'])
 
     # ✅ Add order and pagination
-    base_sql += " ORDER BY ui.sl ASC OFFSET %s ROWS FETCH NEXT %s ROWS ONLY"
-    params.extend([offset, limit])
+    base_sql += " ORDER BY ui.sl ASC LIMIT %s OFFSET %s"
+    params.extend([limit, offset])
 
     # ✅ Execute query
     cursor.execute(base_sql, params)

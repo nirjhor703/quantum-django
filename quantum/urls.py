@@ -27,6 +27,7 @@ from django.shortcuts import render
 urlpatterns = [
     # path('', home, name='home'),
     path('admin/', admin.site.urls),
+    path('',include('accounts.urls')),
     path('',include('dashboard.urls')),
     path('',include('healing.urls')),
     path('events/', include('events.urls')),

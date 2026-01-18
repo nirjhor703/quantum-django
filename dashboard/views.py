@@ -12,6 +12,8 @@ from django.conf import settings
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
 from django.core.paginator import Paginator
+from django.contrib.auth.decorators import login_required
+
 
 # Create your views here.
 def dictfetchall(cursor):
@@ -22,6 +24,7 @@ def dictfetchall(cursor):
         for row in cursor.fetchall()
     ]
 
+@login_required(login_url='login')
 def home(request):
     qr_regno = request.GET.get("qr_regno", "").strip()
     std_qr_regno = request.GET.get("std_qr_regno", "").strip()
