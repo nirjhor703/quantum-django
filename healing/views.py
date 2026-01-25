@@ -1119,7 +1119,7 @@ def attendance_new(request):
             a.reg_no,
             a.event_id,
             a.date
-            FROM Attendences a
+            FROM attendences a
         """)
     attendance_check_list = dictfetchall(cursor)
     # attendance_check = Attendences.objects.all().order_by("event_id")

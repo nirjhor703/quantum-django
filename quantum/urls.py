@@ -31,6 +31,7 @@ urlpatterns = [
     path('',include('dashboard.urls')),
     path('',include('healing.urls')),
     path('events/', include('events.urls')),
+    path('',include('communication.urls')),
 
     
 ]

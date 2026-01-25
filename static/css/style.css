@@ -624,3 +624,9 @@ footer {
         font-size: 22px;
     }
 }
+
+
+
+.fa-whatsapp:hover { color: #25D366; transform: scale(1.2); }
+    .fa-phone-alt:hover { color: #007bff; transform: scale(1.2); }
+    .ms-2 a { text-decoration: none; transition: transform 0.2s; display: inline-block; }
