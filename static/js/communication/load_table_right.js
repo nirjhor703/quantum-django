@@ -45,6 +45,9 @@ $(document).ready(function() {
                 }
 
                 $.each(dataList, function(index, item) {
+                    // WhatsApp-এর জন্য ফোন নম্বর থেকে শুধু ডিজিটগুলো রাখা হচ্ছে
+                    const cleanPhone = item.phone.toString().replace(/\D/g, ''); 
+                
                     const row = `
                         <tr class="class-row"
                             data-index="${offset_right + index}"
@@ -52,7 +55,19 @@ $(document).ready(function() {
                             <td>${item.sl}</td>
                             <td>${item.u_name}</td>
                             <td>${item.reg_no}</td>
-                            <td>${item.phone}</td>
+                            <td>
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <span>${item.phone}</span>
+                                    <div class="ms-2" style="white-space: nowrap;">
+                                        <a href="https://wa.me/${cleanPhone}" target="_blank" class="text-success me-2" title="WhatsApp">
+                                            <i class="fab fa-whatsapp fa-lg"></i>
+                                        </a>
+                                        <a href="tel:${item.phone}" class="text-primary" title="Call">
+                                            <i class="fas fa-phone-alt"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </td>
                             <td>${item.gender}</td>
                             <td>${item.branch || ''}</td>
                             <td>

@@ -26,7 +26,7 @@ html, body {
     left: 0;
     padding-top: 10px; /* push menus down */
     overflow-y: auto;
-    transition: width 0.3s ease;
+    transition: width 0.3s ease, transform 0.3s ease; /* Added transform for mobile slide */
     z-index: 1000;
     display: flex;
     flex-direction: column;
@@ -612,21 +612,209 @@ footer {
     text-decoration: underline;
 }
 
+
 /* ==============================
-   RESPONSIVE
+   EXTRA ICONS
 ============================== */
+.fa-whatsapp:hover { color: #25D366; transform: scale(1.2); }
+.fa-phone-alt:hover { color: #007bff; transform: scale(1.2); }
+.ms-2 a { text-decoration: none; transition: transform 0.2s; display: inline-block; }
+
+
+/* =====================================================
+   FULL MOBILE RESPONSIVE SECTION
+   (Sidebar stays as a short icon-strip by default)
+===================================================== */
+
 @media (max-width: 768px) {
-    .login-card {
-        padding: 30px 20px;
+    /* 1. SIDEBAR BASE (The "Short" Icon Version)
+       It stays visible at 60px wide by default.
+    ------------------------------------------------ */
+    .sidebar {
+        width: 60px !important;
+        left: 0 !important;
+        display: flex !important;
+        z-index: 2000 !important; /* Above content, below header if needed */
+        transition: width 0.3s ease-in-out !important;
+        overflow-x: hidden;
     }
 
-    .login-header {
-        font-size: 22px;
+    /* Hide text/arrows when collapsed on mobile */
+    .sidebar .menu-text, 
+    .sidebar .arrow, 
+    .sidebar .user-info {
+        display: none !important;
+    }
+
+    /* Shrink the user icon to fit the 60px strip */
+    .sidebar-user .user-icon {
+        font-size: 28px !important;
+        padding-bottom: 0 !important;
+    }
+
+    /* 2. SIDEBAR OPEN (When hamburger is clicked)
+       This assumes your JS removes the .collapsed class to "Open" it.
+    ------------------------------------------------ */
+    .sidebar:not(.collapsed) {
+        width: 260px !important;
+        box-shadow: 5px 0 20px rgba(0,0,0,0.4) !important;
+    }
+
+    /* Restore text/arrows when expanded */
+    .sidebar:not(.collapsed) .menu-text {
+        display: inline-block !important;
+    }
+    .sidebar:not(.collapsed) .arrow {
+        display: block !important;
+    }
+    .sidebar:not(.collapsed) .user-info {
+        display: block !important;
+    }
+    .sidebar:not(.collapsed) .sidebar-user .user-icon {
+        font-size: 50px !important;
+    }
+
+    /* 3. HEADER ADJUSTMENT
+       Header moves to the right to clear the 60px sidebar.
+    ------------------------------------------------ */
+    .header {
+        left: 60px !important;
+        width: calc(100% - 60px) !important;
+        height: 60px !important; /* Slightly shorter for mobile screens */
+        padding: 0 10px !important;
+        z-index: 1003 !important;
+    }
+
+    .header-title {
+        font-size: 16px !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 150px;
+    }
+
+    /* 4. MAIN WRAPPER ADJUSTMENT
+       Content must be pushed 60px to the right so it's not hidden.
+    ------------------------------------------------ */
+    .main-wrapper {
+        margin-left: 60px !important;
+        padding-top: 75px !important; /* space for header */
+        padding-left: 10px !important;
+        padding-right: 10px !important;
+        width: calc(100% - 60px) !important;
+        transition: none !important; /* Prevent content jumping when sidebar expands */
+    }
+
+    /* 5. FOOTER ADJUSTMENT
+       Footer spans full width but stays behind sidebar.
+    ------------------------------------------------ */
+    footer {
+        left: 0 !important;
+        width: 100% !important;
+        font-size: 12px !important;
+        z-index: 1001 !important;
+    }
+
+    /* 6. DATA TABLES (Swipe to view)
+       Makes tables scrollable so they don't break the layout.
+    ------------------------------------------------ */
+    .data-table {
+        display: block !important;
+        width: 100% !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+        white-space: nowrap;
+    }
+
+    /* 7. LOGIN/REGISTER CARD 
+       Make cards fit small screens properly.
+    ------------------------------------------------ */
+    .login-card {
+        width: 100% !important;
+        max-width: 350px !important;
+        padding: 25px 15px !important;
+    }
+
+    /* 8. UI BUTTONS
+       Hide text on small buttons to save space.
+    ------------------------------------------------ */
+    .btn-logout span {
+        display: none !important;
+    }
+    .btn-logout {
+        padding: 8px !important;
     }
 }
 
+/* =====================================================
+   FIXED: ALWAYS CLOSED ON RELOAD (MOBILE & LAPTOP)
+===================================================== */
 
+@media (max-width: 768px) {
+    /* 1. Header - Fixed to 60px gap */
+    .header {
+        left: 60px !important;
+        width: calc(100% - 60px) !important;
+        height: 60px !important;
+        z-index: 1003 !important;
+    }
 
-.fa-whatsapp:hover { color: #25D366; transform: scale(1.2); }
-    .fa-phone-alt:hover { color: #007bff; transform: scale(1.2); }
-    .ms-2 a { text-decoration: none; transition: transform 0.2s; display: inline-block; }
+    /* 2. Main Wrapper - Fixed to 60px gap */
+    .main-wrapper {
+        margin-left: 60px !important;
+        width: calc(100% - 60px) !important;
+        padding-top: 75px !important;
+        padding-left: 10px !important;
+        padding-right: 10px !important;
+    }
+
+    /* 3. Sidebar - Default Short State */
+    .sidebar {
+        width: 60px !important;
+        left: 0 !important;
+        z-index: 2000 !important;
+        transition: width 0.3s ease-in-out !important;
+    }
+
+    /* Force hide elements on mobile reload */
+    .sidebar .menu-text, 
+    .sidebar .arrow, 
+    .sidebar .user-info {
+        display: none !important;
+    }
+
+    .sidebar-user .user-icon {
+        font-size: 28px !important;
+    }
+
+    /* 4. Sidebar - Open State (Triggered by Hamburger)
+       Use this if your JS TOGGLES a class like 'sidebar-open' 
+    */
+    .sidebar.open, .sidebar:not(.collapsed) {
+        width: 260px !important;
+        box-shadow: 5px 0 20px rgba(0,0,0,0.4) !important;
+    }
+
+    /* Show elements when opened */
+    .sidebar.open .menu-text, 
+    .sidebar:not(.collapsed) .menu-text,
+    .sidebar.open .user-info,
+    .sidebar:not(.collapsed) .user-info {
+        display: block !important;
+    }
+
+    /* 5. UI & Table Fixes */
+    .data-table {
+        display: block !important;
+        width: 100% !important;
+        overflow-x: auto !important;
+    }
+
+    .header-title {
+        font-size: 15px !important;
+    }
+
+    .btn-logout span {
+        display: none !important; /* Icon only on mobile logout */
+    }
+}

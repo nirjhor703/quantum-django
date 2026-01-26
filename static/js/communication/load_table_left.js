@@ -157,16 +157,16 @@ $(document).ready(function() {
         }
     });
 
-    function clear_communication_data() {
-        document.getElementById("communication-reg-no").value = '';
-        document.getElementById("communication-name").value = '';
-        document.getElementById("communication-mobile").value = '';
-        document.getElementById("communication-branch").value = '';
-        document.getElementById("communication-photo").src = '/media/none.jpg';
-    }
+    // function clear_communication_data() {
+    //     document.getElementById("communication-reg-no").value = '';
+    //     document.getElementById("communication-name").value = '';
+    //     document.getElementById("communication-mobile").value = '';
+    //     document.getElementById("communication-branch").value = '';
+    //     document.getElementById("communication-photo").src = '/media/none.jpg';
+    // }
 
     $(document).on("click", "#tableBodyLeft tr", function () {
-        clear_communication_data();
+        // clear_communication_data();
         document.getElementById("reg-no").value = $(this).data('regno');
         document.getElementById("name").value = $(this).data('name');
         document.getElementById("mobile").value = $(this).data('phone');
