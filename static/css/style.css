@@ -15,29 +15,30 @@ html, body {
 }
 
 /* =====================================================
-   SIDEBAR
+   SIDEBAR - FULL SECTION
 ===================================================== */
 .sidebar {
-    width: 260px;
+    width: 260px; /* Default desktop width */
     height: 100vh;
     background-color: #2f363d;
     position: fixed;
     top: 0;
     left: 0;
-    padding-top: 10px; /* push menus down */
+    padding-top: 10px;
     overflow-y: auto;
-    transition: width 0.3s ease, transform 0.3s ease; /* Added transform for mobile slide */
-    z-index: 1000;
+    overflow-x: hidden;
+    transition: width 0.3s ease-in-out, transform 0.3s ease-in-out;
+    z-index: 2000;
     display: flex;
     flex-direction: column;
 }
 
-/* Collapsed sidebar */
+/* Collapsed State (Mini Strip) */
 .sidebar.collapsed {
     width: 60px;
 }
 
-/* Menu lists */
+/* Menu Lists */
 .sidebar ul.menu,
 .sidebar .submenu {
     list-style: none;
@@ -50,42 +51,43 @@ html, body {
     position: relative;
 }
 
-/* Main links */
+/* Main Links */
 .sidebar .menu-item > a {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 12px 20px;
+    padding: 12px 18px;
     color: #cfd6dd;
     text-decoration: none;
     font-size: 15px;
     transition: background 0.2s ease, color 0.2s ease;
+    white-space: nowrap; /* Prevents text breaking when sidebar shrinks */
 }
 
-/* Hover effect */
+/* Hover Effect */
 .sidebar .menu-item > a:hover {
     background-color: #3d454d;
     color: #ffffff;
 }
 
-/* Icon styling */
+/* Icon Styling */
 .sidebar .menu-item > a i {
-    width: 25px;
+    min-width: 25px;
     text-align: center;
-    font-size: 16px;
+    font-size: 18px;
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
-/* Submenu arrow */
+/* Submenu Arrow */
 .sidebar .menu-item.has-submenu > a .arrow {
     margin-left: auto;
     transition: transform 0.3s ease;
     font-size: 12px;
 }
 
-/* Submenu items */
+/* Submenu Items */
 .sidebar .submenu {
     display: none;
     background-color: #383f46;
@@ -107,14 +109,14 @@ html, body {
     color: #ffffff;
 }
 
-/* Active highlight */
+/* Active Highlight */
 .sidebar .menu-item.active > a,
 .sidebar .submenu li.active > a {
     background-color: #0d6efd;
     color: #ffffff;
 }
 
-/* Open submenu */
+/* Open Submenu Logic */
 .sidebar .menu-item.open > .submenu {
     display: block;
 }
@@ -123,12 +125,10 @@ html, body {
     transform: rotate(90deg);
 }
 
-/* Hide text & arrows when collapsed */
-.sidebar.collapsed .menu-text {
-    display: none;
-}
-
-.sidebar.collapsed .arrow {
+/* Visibility Control for Collapsed State */
+.sidebar.collapsed .menu-text,
+.sidebar.collapsed .arrow,
+.sidebar.collapsed .user-info {
     display: none;
 }
 
@@ -156,17 +156,37 @@ html, body {
     color: #ffffff;
     text-align: center;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
 }
 
-/* Collapsed sidebar user */
+/* User Icon Size Transition */
 .sidebar.collapsed .sidebar-user .user-icon {
-    font-size: 36px;
+    font-size: 30px;
+    padding-bottom: 0;
 }
 
-.sidebar.collapsed .sidebar-user .user-info {
-    display: none;
+/* =====================================================
+   RESPONSIVE (MOBILE VIEW)
+   Forces sidebar closed on every mobile reload
+===================================================== */
+@media (max-width: 768px) {
+    /* Base Sidebar on Mobile */
+    .sidebar {
+        width: 60px !important; /* Forces 60px default on mobile */
+        left: 0 !important;
+    }
+
+    /* Keep text hidden until JS adds .open or removes .collapsed */
+    .sidebar.collapsed .menu-text,
+    .sidebar.collapsed .arrow,
+    .sidebar.collapsed .user-info {
+        display: none !important;
+    }
+
+    /* Open State for Mobile */
+    .sidebar:not(.collapsed) {
+        width: 260px !important;
+        box-shadow: 5px 0 15px rgba(0,0,0,0.5);
+    }
 }
 
 /* =====================================================
@@ -188,6 +208,7 @@ html, body {
     box-shadow: 0 2px 6px rgba(0,0,0,0.15);
     transition: left 0.3s ease, height 0.3s ease;
     font-size: 20px;
+    
 }
 
 .header-title {
@@ -679,7 +700,7 @@ footer {
     ------------------------------------------------ */
     .header {
         left: 60px !important;
-        width: calc(100% - 60px) !important;
+        width: 60px;
         height: 60px !important; /* Slightly shorter for mobile screens */
         padding: 0 10px !important;
         z-index: 1003 !important;
@@ -754,7 +775,7 @@ footer {
     /* 1. Header - Fixed to 60px gap */
     .header {
         left: 60px !important;
-        width: calc(100% - 60px) !important;
+        width: 60px;
         height: 60px !important;
         z-index: 1003 !important;
     }
