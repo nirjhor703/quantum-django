@@ -16,9 +16,7 @@
             <!-- Left Table -->
             <div class="col-md-6">
                 
-                <h2>
-                    <label>Communicator List</label>
-                </h2>
+                <h2 class="title-blue">Communicator List</h2>
                 <form id="leftSearchForm" class="d-flex align-items-center gap-2 mb-3 flex-wrap">
                     <label for="event" class="me-2 mb-0">Select Branch:</label>
                     <select id="branch_combo" name="branch_combo" class="form-control" style="width:auto; min-width:250px;">
@@ -61,9 +59,7 @@
                 </div>
 
                 <!-- Right Table -->
-                <h2>
-                    <label>Communication List</label>
-                </h2>
+                <h2 class="title-blue">Communication List</h2>
                 <form id="rightSearchForm" class="d-flex align-items-center gap-2 mb-3 flex-wrap">
                     <label class="form-label mb-0 me-2">Search:</label>
                     <input type="text" class="form-control" id="all_search_right" name="all_search_right" placeholder="Search" style="width:auto; min-width:200px;">
@@ -90,25 +86,23 @@
                 </div>
 
                 <!-- Feedback Type List -->
-                <h2>
-                    <label>Feedback Type List</label>
-                </h2>
-                <form id="rightSearchForm" class="d-flex align-items-center gap-2 mb-3 flex-wrap">
+                <h2 class="title-blue">Feedback Types</h2>
+                <form id="feedbackSearchForm" class="d-flex align-items-center gap-2 mb-3 flex-wrap">
                     <label class="form-label mb-0 me-2">Search:</label>
-                    <input type="text" class="form-control" id="all_search_right" name="all_search_right" placeholder="Search" style="width:auto; min-width:200px;">
-                    <button type="submit" class="btn btn-primary" id="searchBtnRight">Search</button>
+                    <input type="text" class="form-control" id="all_search_feedback" name="all_search_feedback" placeholder="Search" style="width:auto; min-width:200px;">
+                    <button type="submit" class="btn btn-primary" id="searchBtnFeedback">Search</button>
                 </form>
 
-                <div class="table-responsive" style="max-height: 800px; overflow-y: auto;" id="tableContainerRight">
-                    <table class="table table-bordered table-striped table-hover table-sm custom-border full-width-table" id="staffTableRight">
+                <div class="table-responsive" style="max-height: 800px; overflow-y: auto;" id="tableContainerFeedback">
+                    <table class="table table-bordered table-striped table-hover table-sm custom-border full-width-table" id="communicationFeedback">
                         <thead class="table-dark" style="position: sticky; top: 0; z-index: 2;">
                             <tr>
-                                <th>SL</th>
-                                <th>Feedback</th>
+                                <th>ID</th>
+                                <th>Feedback Type</th>
                                 <th>Action</th>
                             </tr>
                         </thead>
-                        <tbody id="tableBodyRight">
+                        <tbody id="tableBodyFeedbackType">
 
                         </tbody>
                     </table>
@@ -126,116 +120,154 @@
 
 
             <div class="col-md-6">
-                <h2>
-                    <label for="event">Communicator</label>
-                </h2>
+                <h2 class="title-blue">Communicator</h2>
                 <form id="staffForm">
-                    <div class="mb-3">
-                        <div class="row align-items-center mb-2">
-                            <label for="reg-no" class="col-2 col-form-label">Reg-No</label>
-                            <div class="col-10">
-                                <input type="text" class="form-control" id="reg-no" name="reg-no">
+                    <div class="row">
+                        <!-- LEFT: Form fields -->
+                        <div class="col-md-8">
+
+                            <div class="mb-3 row align-items-center">
+                                <label class="col-2 col-form-label">Reg-No</label>
+                                <div class="col-9">
+                                    <input type="text" class="form-control" id="reg-no">
+                                </div>
                             </div>
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        <div class="row align-items-center mb-2">
-                            <label for="name" class="col-2 col-form-label">Name</label>
-                            <div class="col-10">
-                                <input type="text" class="form-control" id="name" name="name" readonly>
+
+                            <div class="mb-3 row align-items-center">
+                                <label class="col-3 col-form-label">Name</label>
+                                <div class="col-9">
+                                    <input type="text" class="form-control" id="name" readonly>
+                                </div>
                             </div>
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        <div class="row align-items-center mb-2">
-                            <label for="mobile" class="col-2 col-form-label">Mobile</label>
-                            <div class="col-10">
-                                <input type="text" class="form-control" id="mobile" name="mobile" readonly>
+
+                            <div class="mb-3 row align-items-center">
+                                <label class="col-3 col-form-label">Mobile</label>
+                                <div class="col-9">
+                                    <input type="text" class="form-control" id="mobile" readonly>
+                                </div>
                             </div>
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        <div class="row align-items-center mb-2">
-                            <label for="mobile" class="col-2 col-form-label">Branch</label>
-                            <div class="col-10">
-                                <input type="text" class="form-control" id="branch" name="branch" readonly>
+
+                            <div class="mb-3 row align-items-center">
+                                <label class="col-3 col-form-label">Branch</label>
+                                <div class="col-9">
+                                    <input type="text" class="form-control" id="branch" readonly>
+                                </div>
                             </div>
+
+                            <div class="mb-3 row align-items-center">
+                                <label class="col-3 col-form-label">Status</label>
+                                <div class="col-9">
+                                    <input type="text" class="form-control" id="qt-status" readonly>
+                                </div>
+                            </div>
+
                         </div>
-                    </div>
-                    <div class="mb-3 text-center">
-                        <label class="form-label">Photo</label><br>                        
-                        <img id="photo" src="" onerror="this.src='/media/none.jpg'" alt="Staff Image" class="img-thumbnail" style="max-width:200px;">
+
+                        <!-- RIGHT: Photo -->
+                        <div class="col-md-4 text-center">
+                            <label class="form-label">Photo</label><br>
+                            <img id="photo"
+                                src=""
+                                onerror="this.src='/media/none.jpg'"
+                                class="img-thumbnail"
+                                style="max-width:200px;">
+                        </div>
                     </div>
                 </form>
 
-
-                <h2>
-                    <label for="event">Communication With</label>
-                </h2>
+                <h2 class="title-blue">Communication With</h2>
                 <form id="staffForm">
-                    <div class="mb-3">
-                        <div class="row align-items-center mb-2">
-                            <label for="reg-no" class="col-2 col-form-label">Reg-No</label>
-                            <div class="col-10">
-                                <input type="text" class="form-control" id="communication-reg-no" name="communication-reg-no">
+                    <div class="row">
+
+                        <!-- LEFT: Form fields -->
+                        <div class="col-md-8">
+
+                            <div class="mb-3 row align-items-center">
+                                <label class="col-3 col-form-label">Reg-No</label>
+                                <div class="col-9">
+                                    <input type="text" class="form-control" id="communication-reg-no">
+                                </div>
                             </div>
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        <div class="row align-items-center mb-2">
-                            <label for="name" class="col-2 col-form-label">Name</label>
-                            <div class="col-10">
-                                <input type="text" class="form-control" id="communication-name" name="communication-name" readonly>
+
+                            <div class="mb-3 row align-items-center">
+                                <label class="col-3 col-form-label">Name</label>
+                                <div class="col-9">
+                                    <input type="text" class="form-control" id="communication-name" readonly>
+                                </div>
                             </div>
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        <div class="row align-items-center mb-2">
-                            <label for="mobile" class="col-2 col-form-label">Mobile</label>
-                            <div class="col-10">
-                                <input type="text" class="form-control" id="communication-mobile" name="communication-mobile" readonly>
+
+                            <div class="mb-3 row align-items-center">
+                                <label class="col-3 col-form-label">Mobile</label>
+                                <div class="col-9">
+                                    <input type="text" class="form-control" id="communication-mobile" readonly>
+                                </div>
                             </div>
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        <div class="row align-items-center mb-2">
-                            <label for="mobile" class="col-2 col-form-label">Branch</label>
-                            <div class="col-10">
-                                <input type="text" class="form-control" id="communication-branch" name="communication-branch" readonly>
+
+                            <div class="mb-3 row align-items-center">
+                                <label class="col-3 col-form-label">Branch</label>
+                                <div class="col-9">
+                                    <input type="text" class="form-control" id="communication-branch" readonly>
+                                </div>
                             </div>
+
+                            <div class="mb-3 row align-items-center">
+                                <label class="col-3 col-form-label">Status</label>
+                                <div class="col-9">
+                                    <input type="text" class="form-control" id="communication-qt-status" readonly>
+                                </div>
+                            </div>
+
                         </div>
-                    </div>
-                    <div class="mb-3 text-center">
-                        <label class="form-label">Photo</label><br>                        
-                        <img id="communication-photo" src="" onerror="this.src='/media/none.jpg'" alt="Staff Image" class="img-thumbnail" style="max-width:200px;">
+
+                        <!-- RIGHT: Photo -->
+                        <div class="col-md-4 mb-4 text-center">
+                            <label class="form-label">Photo</label><br>
+                            <img id="communication-photo"
+                                src=""
+                                onerror="this.src='/media/none.jpg'"
+                                alt="Staff Image"
+                                class="img-thumbnail"
+                                style="max-width:200px;">
+                        </div>
+
                     </div>
                 </form>
 
-                <!-- Right Table -->
-                <form id="rightSearchForm" class="d-flex align-items-center gap-2 mb-3 flex-wrap">
-                    <label class="form-label mb-0 me-2">Search:</label>
-                    <input type="text" class="form-control" id="all_search_right" name="all_search_right" placeholder="Search" style="width:auto; min-width:200px;">
-                    <button type="submit" class="btn btn-primary" id="searchBtnRight">Search</button>
-                </form>
-
-                <div class="table-responsive" style="max-height: 800px; overflow-y: auto;" id="tableContainerRight">
-                    <table class="table table-bordered table-striped table-hover table-sm custom-border full-width-table" id="staffTableRight">
+                <!-- Existing Feedback List -->
+                <h2 class="title-blue">Communication Feedback</h2>
+                <div class="table-responsive" style="max-height: 800px; overflow-y: auto;" id="tableContainerFeedbackExisting">
+                    <table class="table table-bordered table-striped table-hover table-sm custom-border full-width-table" id="communicationFeedbackExisting">
                         <thead class="table-dark" style="position: sticky; top: 0; z-index: 2;">
                             <tr>
                                 <th>SL</th>
-                                <th>Name</th>
-                                <th>Reg No</th>
-                                <th>Phone</th>
-                                <th>Gender</th>
-                                <th>Branch</th>
-                                <th>Photo</th>
+                                <th>ID</th>
+                                <th>Date</th>
+                                <th>Feedback Type</th>
+                                <th>Comment</th>
+                                <th>Action</th>
                             </tr>
                         </thead>
-                        <tbody id="tableBodyRight">
+                        <tbody id="tableBodyRightFeedbackExisting">
 
                         </tbody>
                     </table>
                 </div>
+
+                <!-- New Feedback -->
+                <!-- <div class="table-responsive" style="max-height: 800px; overflow-y: auto;" id="tableContainerFeedback">
+                    <table class="table table-bordered table-striped table-hover table-sm custom-border full-width-table" id="communicationFeedback">
+                        <thead class="table-dark" style="position: sticky; top: 0; z-index: 2;">
+                            <tr>
+                                <th>ID</th>
+                                <th>Feedback Type</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBodyRightFeedback">
+
+                        </tbody>
+                    </table>
+                </div> -->
 
             </div>
 
@@ -244,11 +276,14 @@
     </div>
 
     <!-- Include jQuery (needed for AJAX) -->
+     <script>
+        const currentPage = "{{ request.resolver_match.url_name }}";
+    </script>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>    
     <script src="{% static 'js/save_csrftoken.js' %}"></script>
     <script src="{% static 'js/branches/load_branches_combo.js' %}"></script>
-    <script src="{% static 'js/communication/load_table_left.js' %}"></script>
-    <!-- <script src="{% static 'js/Communication/load_table_right.js' %}"></script> -->
+    <script src="{% static 'js/Communication/communicator_load_table_left_feedback.js' %}"></script>
+    <script src="{% static 'js/Communication/communication_load_feedback_type.js' %}"></script>
     <script src="{% static 'js/communication/search_communication_list_right.js' %}"></script>
     <script src="{% static 'js/communication/save_communication_from_list.js' %}"></script>
 
@@ -256,3 +291,4 @@
 </body>
 </html>
 {% endblock %}
+

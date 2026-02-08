@@ -38,27 +38,12 @@ $(document).ready(function() {
                 }
 
                 $.each(dataList, function(index, item) {
-                    // WhatsApp লিঙ্কের জন্য নম্বর থেকে স্পেস বা ড্যাশ সরিয়ে ফেলা
-                    const cleanPhone = item.phone.toString().replace(/\D/g, '');
-                
                     const row = `
                         <tr data-regno="${item.reg_no}">
                             <td>${item.sl}</td>
                             <td>${item.u_name}</td>
                             <td>${item.reg_no}</td>
-                            <td>
-                                <div class="d-flex align-items-center justify-content-between">
-                                    <span>${item.phone}</span>
-                                    <div class="ms-2" style="white-space: nowrap;">
-                                        <a href="https://wa.me/${cleanPhone}" target="_blank" class="text-success me-2" title="WhatsApp">
-                                            <i class="fab fa-whatsapp fa-lg"></i>
-                                        </a>
-                                        <a href="tel:${item.phone}" class="text-primary" title="Call">
-                                            <i class="fas fa-phone-alt"></i>
-                                        </a>
-                                    </div>
-                                </div>
-                            </td>
+                            <td>${item.phone}</td>
                             <td>${item.gender}</td>
                             <td>${item.branch || ''}</td>
                             <td>
@@ -68,8 +53,10 @@ $(document).ready(function() {
                                     class="img-thumbnail"
                                     onerror="this.onerror=null;this.src='/media/none.jpg';">
                             </td>
+
                             <td>
                                 <button type="button" class="btn btn-sm btn-danger removeBtnLeft" data-regno="${item.reg_no}">X</button>
+
                             </td>
                         </tr>`;
                     tbody.append(row);
@@ -144,6 +131,7 @@ $(document).ready(function() {
                 },
                 success: function (response) {
                     reloadLeftTable();
+                    reloadRightTable();
                 },
                 exists: function (response) {
                     alert(response.exists || "Can not remove!");

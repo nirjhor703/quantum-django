@@ -6,7 +6,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
     
@@ -56,10 +55,9 @@
                         </tbody>
                     </table>
                 </div>
-                <h2>
-                    <label for="event">Reg-No list for communication</label>
-                </h2>
-                <div>                    
+
+                <h2 class="title-blue title-bold">Add Reg-No list for communication</h2>
+                <div>
                     <textarea name="myTextArea" id="myTextArea" rows="10"></textarea>
                 </div>
                 <button type="submit" id="processBtn" class="btn btn-primary">Process</button>
@@ -68,9 +66,7 @@
 
 
             <div class="col-md-6">
-                <h2>
-                    <label for="event">Communicator</label>
-                </h2>
+                <h2 class="title-blue">Communicator</h2>
                 <form id="staffForm">
                     <div class="mb-3">
                         <div class="row align-items-center mb-2">
@@ -101,6 +97,14 @@
                             <label for="mobile" class="col-2 col-form-label">Branch</label>
                             <div class="col-10">
                                 <input type="text" class="form-control" id="branch" name="branch" readonly>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="row align-items-center mb-2">
+                            <label for="mobile" class="col-2 col-form-label">Status</label>
+                            <div class="col-10">
+                                <input type="text" class="form-control" id="qt-status" name="branch" readonly>
                             </div>
                         </div>
                     </div>
@@ -143,6 +147,9 @@
     </div>
 
     <!-- Include jQuery (needed for AJAX) -->
+    <script>
+        const currentPage = "{{ request.resolver_match.url_name }}";
+    </script>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>    
     <script src="{% static 'js/save_csrftoken.js' %}"></script>
     <script src="{% static 'js/branches/load_branches_combo.js' %}"></script>

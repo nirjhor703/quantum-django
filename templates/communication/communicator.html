@@ -121,6 +121,9 @@
     </div>
 
     <!-- Include jQuery (needed for AJAX) -->
+     <script>
+        const currentPage = "{{ request.resolver_match.url_name }}";
+    </script>     
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="{% static 'js/save_csrftoken.js' %}"></script>
     <!-- <script src="{% static 'js/events/load_events.js' %}"></script> -->

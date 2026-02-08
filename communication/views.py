@@ -269,6 +269,44 @@ def communicator_add(request):
 
         except Exception as e:
             return JsonResponse({"status": "error", "message": str(e)})
+        
+def save_communication_feedback(request):
+    added_at = timezone.now()
+    if request.method == 'POST':   
+        feedback_id = request.POST.get('feedback_id')
+        # feedbacktype = request.POST.get('feedbacktype', '').strip()
+        communicator_regno = request.POST.get('communicator_regno')
+        communication_regno = request.POST.get('communication_regno')
+        comment_feedback = request.POST.get('comment_feedback', '').strip()
+
+        print("DEBUG --- feedbacktype>>>>:", feedback_id)
+        print("DEBUG --- communicator_regno>>>>:", communicator_regno)
+        print("DEBUG --- communication_regno>>>>:", communication_regno)
+        print("DEBUG --- comment_feedback>>>>:", comment_feedback)
+
+        # print("DEBUG --- exists") 
+        #----------------------------------------------------------------
+        # feedbacktype = request.POST.get('feedbacktype', '').strip()
+        # communicator_regno = request.POST.get('communicator_regno')
+        # communication_regno = request.POST.get('communication_regno')
+        # comment_feedback = request.POST.get('comment_feedback', '').strip()
+
+        # UPDATE
+        cursor = connection.cursor()
+        base_sql = """
+            INSERT INTO communication_feedbacks 
+            (communicator_reg_no, communication_reg_no, sl, communication_feedback_id, comment, added_at, status)
+            VALUES (%s, %s, '1', %s, %s, %s, '1')
+        """
+        params = [communicator_regno, communication_regno, feedback_id, comment_feedback, added_at]
+
+        # ✅ Execute query
+        cursor.execute(base_sql, params)
+        cursor.close()
+        return JsonResponse({"status": "success", "message": f"✅ Participant added successfully as communicator.\nREG-NO - {communication_regno}"})
+        
+    # except Exception as e:
+    #     return JsonResponse({"status": "error", "message": str(e)})
 
 
 @csrf_exempt
@@ -315,6 +353,39 @@ def communication_remove(request):
             "DELETE FROM communicators_communication_lists WHERE communication_reg_no = %s",
             [reg_no]
         )
+
+    return JsonResponse({'success': True})
+
+@csrf_exempt
+def communication_remove_feedback(request):
+    feedback_existing_id = request.POST.get('feedback_existing_id')
+    # communicator_regno = request.POST.get('communicator_regno')
+    # communication_regno = request.POST.get('communication_regno')
+
+    print("DEBUG --- feedback_existing_id:", feedback_existing_id)
+    # print("DEBUG --- communicator_regno:", communicator_regno)
+    # print("DEBUG --- communication_regno:", communication_regno)
+
+    if not feedback_existing_id:
+        return JsonResponse({'success': False, 'error': 'Missing feedback'}, status=400)
+
+    cursor = connection.cursor()
+    # base_sql = """
+    #     DELETE FROM communication_feedbacks
+    #     WHERE communicator_reg_no = %s
+    #     AND communication_reg_no = %s
+    #     AND communication_feedback_id = %s
+    # """
+    # params = [communicator_regno, communication_regno, feedback_existing_id]
+    base_sql = """
+        DELETE FROM communication_feedbacks
+        WHERE id = %s
+    """
+    params = [feedback_existing_id]
+
+    # ✅ Execute query
+    cursor.execute(base_sql, params)
+    # search_communicator = dictfetchall(cursor)
 
     return JsonResponse({'success': True})
 
@@ -455,6 +526,75 @@ def save_communication_from_list(request):
             return JsonResponse({'status': 'error', 'message': str(e)})
 
     return JsonResponse({'status': 'error', 'message': 'Invalid request method'})
+
+def communication_load_feedback_type(request):
+    offset = int(request.GET.get("offset", 0))
+    limit = int(request.GET.get("limit", 20))
+
+    cursor = connection.cursor()
+    base_sql = """
+        SELECT 
+            f.id, f.feedback
+        FROM communication_feedback_types f
+    """
+    params = []
+    
+    # ✅ Add order and pagination
+    base_sql += " ORDER BY f.id ASC OFFSET %s ROWS FETCH NEXT %s ROWS ONLY"
+    params.extend([offset, limit])
+
+    # ✅ Execute query
+    cursor.execute(base_sql, params)
+    data_feedback_type = dictfetchall(cursor)
+
+    ############################################################
+
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+        return JsonResponse({
+            "data_feedback_type": data_feedback_type,
+        })
+    
+    
+def get_communication_feedback_existing_list(request):
+    reg_no = request.GET.get('reg_no')
+    # offset = int(request.GET.get("offset", 0))
+    # limit = int(request.GET.get("limit", 20))
+
+    print("DEBUG --- regno>>>>:", reg_no)
+
+    cursor = connection.cursor()
+    base_sql = """
+        SELECT 
+            f.id,
+            f.communicator_reg_no,
+            f.communication_reg_no,
+            f.added_at,
+            f.sl,
+            f.communication_feedback_id,
+            t.feedback,
+            f.comment
+            FROM communication_feedbacks f
+            LEFT JOIN communication_feedback_types t ON f.communication_feedback_id = t.id
+            WHERE f.communication_reg_no = %s
+	    ORDER BY f.id DESC
+        """
+    params = [reg_no]
+    
+    # # ✅ Add order and pagination
+    # base_sql += " ORDER BY f.sl ASC OFFSET %s ROWS FETCH NEXT %s ROWS ONLY"
+    # params.extend([offset, limit])
+
+    # ✅ Execute query
+    cursor.execute(base_sql, params)
+    communication_feedback_existing_list = dictfetchall(cursor)
+
+    ############################################################
+
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+        return JsonResponse({
+            "communication_feedback_existing_list": communication_feedback_existing_list,
+        })
+    
 
 def communication_feedback_list(request):
     return render(request, "communication/communication_feedback_list.html")

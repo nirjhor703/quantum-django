@@ -45,9 +45,24 @@ $(document).ready(function() {
                 }
 
                 $.each(dataList, function(index, item) {
-                    // WhatsApp লিঙ্কের জন্য ফোন নম্বর থেকে শুধু সংখ্যাগুলো ফিল্টার করা
-                    const cleanPhone = item.phone.toString().replace(/\D/g, '');
-                
+                    let buttonHtml = '';
+
+                    if (currentPage == 'communication_feedback_list') {
+                        buttonHtml = `
+                            <button type="button"
+                                class="btn btn-sm btn-danger removeBtnRight"
+                                style="display:none"
+                                data-regno="${item.reg_no}">
+                                X
+                            </button>
+                        `;
+                    } else if (currentPage == 'communication_list') {
+                        buttonHtml = `<button type="button"
+                            class="btn btn-sm btn-danger removeBtnRight"
+                            data-regno="${item.reg_no}">
+                            X
+                        </button>`;
+                    }
                     const row = `
                         <tr class="class-row"
                             data-index="${offset_right + index}"
@@ -55,24 +70,13 @@ $(document).ready(function() {
                             data-name="${item.u_name}"
                             data-phone="${item.phone}"
                             data-branch="${item.branch || ''}"
-                            data-sl="${item.sl || ''}">
+                            data-sl="${item.sl || ''}"
+                            data-qt-status="${item.qt_status || ''}">
                             
                             <td>${item.sl}</td>
                             <td>${item.u_name}</td>
                             <td>${item.reg_no}</td>
-                            <td>
-                                <div class="d-flex align-items-center justify-content-between">
-                                    <span>${item.phone}</span>
-                                    <div class="ms-2" style="white-space: nowrap;">
-                                        <a href="https://wa.me/${cleanPhone}" target="_blank" class="text-success me-2" title="WhatsApp">
-                                            <i class="fab fa-whatsapp fa-lg"></i>
-                                        </a>
-                                        <a href="tel:${item.phone}" class="text-primary" title="Call">
-                                            <i class="fas fa-phone-alt"></i>
-                                        </a>
-                                    </div>
-                                </div>
-                            </td>
+                            <td>${item.phone}</td>
                             <td>${item.gender}</td>
                             <td>${item.branch || ''}</td>
                             <td>
@@ -83,7 +87,7 @@ $(document).ready(function() {
                                     onerror="this.onerror=null;this.src='/media/none.jpg';">
                             </td>
                             <td>
-                                <button type="button" class="btn btn-sm btn-danger removeBtnRight" data-regno="${item.reg_no}">X</button>
+                                ${buttonHtml}                              
                             </td>
                         </tr>`;
                     tbody.append(row);
@@ -206,6 +210,8 @@ $(document).ready(function() {
             });
         }
     });    
+
+
 });
 
 $(document).on("click", "#tableBodyRight tr", function () {
@@ -225,11 +231,13 @@ $(document).on("click", "#tableBodyRight tr", function () {
     });
 });
 
+
 $(document).on("click", "#tableBodyRight tr", function () {
     document.getElementById("communication-reg-no").value = $(this).data('regno');
     document.getElementById("communication-name").value = $(this).data('name');
     document.getElementById("communication-mobile").value = $(this).data('phone');
     document.getElementById("communication-branch").value = $(this).data('branch');
+    document.getElementById("communication-qt-status").value = $(this).data('qt-status');
     document.getElementById("communication-photo").src = '/media/none.jpg';
     if ($(this).data('sl')) {
         document.getElementById("communication-photo").src = `/media/${$(this).data('sl')}.jpeg`;
@@ -247,6 +255,58 @@ $(document).on("click", "#tableBodyRight tr", function () {
         regno: $(this).data("regno"),
         index: currentIndex
     });
+
+    //------------------------------------------------------
+    // show_existing_feedback();
+
+    const reg_no = $(this).data('regno');
+
+    console.log("reg_no-->>: ",reg_no);
+    // alert(reg_no);
+
+    loadExistingFeedback(reg_no);
+    //------------------------------------------------------
+
+    $('#tableBodyRightFeedback').empty(); // ✅ clear table
+    reloadfeedbackTable();    
+
+});
+
+$(document).on('click', '.removeBtnFeedbackExist', function () {
+    // const communicator_regno = $('#reg-no').val() || '';
+    // const communication_regno = $('#communication-reg-no').val() || '';
+    const feedback_existing_id = $(this).data('id');
+
+    console.log("feedback_existing_id-->>: ",feedback_existing_id);
+    // console.log("communicator_regno-->>: ",communicator_regno);
+    // console.log("communication_regno-->>: ",communication_regno);
+
+    if (!feedback_existing_id) {
+        alert('Invalid registration number');
+        return;
+    }
+
+    if (confirm('Remove existing feedback?')) {
+        $.ajax({
+            url: '/communication-remove-feedback/',
+            type: 'POST',
+            data: { 
+                feedback_existing_id: feedback_existing_id,
+                // communicator_regno: communicator_regno,
+                // communication_regno: communication_regno,
+            },                
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken') // Django CSRF
+            },
+            success: function (response) {
+                const reg_no = $('#communication-reg-no').val();
+                loadExistingFeedback(reg_no);
+            },
+            error: function (xhr) {
+                alert('❌ Failed to remove communicator');
+            }
+        });
+    }
 });
 
 // $(document).on("click", "#tableBodyRight tr", function () {
@@ -348,4 +408,125 @@ function highlightRow() {
         row.addClass("selected-row");
         row[0].scrollIntoView({ behavior: "smooth", block: "center" });
     }
+}
+
+// function show_existing_feedback() {
+$(document).on('click', '.addToBtnFeedback', function () {
+    const reg_no = $(this).data('regno');
+
+    console.log("reg_no-For-Feedback>>: ",reg_no);
+    // alert(reg_no);
+
+    // if (!reg_no) {
+    //     alert('Invalid registration number');
+    //     return;
+    // }
+
+    $.ajax({
+        url: '/get-communication-feedback-existing-list/',
+        type: 'GET',
+        data: { reg_no: reg_no },
+        dataType: 'json',
+        success: function(response) {
+            $('#tableBodyRightFeedbackExisting').empty(); // ✅ clear table
+            const tbody = $('#tableBodyRightFeedbackExisting');
+
+            // Expect response.data or response.data_feedback_type
+            const dataList = response.data || response.communication_feedback_existing_list || [];
+
+            // if (dataList.length === 0) {
+            //     allLoaded = true;
+            //     if (offset === 0) {
+            //         tbody.html('<tr><td colspan="8" class="text-center">No data found</td></tr>');
+            //     }
+            //     return;
+            // }
+
+            $.each(dataList, function(index, item) {
+                const row = `
+                    <tr class="class-row"
+                        data-id="${item.id}"
+                        data-feedbacktype="${item.feedback}">
+                        <td>${item.sl}</td>
+                        <td>${item.added_at}</td>
+                        <td>${item.feedback}</td>
+                        <td>${item.comment}</td>
+                        <td>
+                            <button type="button" class="btn btn-sm btn-success removeBtnFeedback" data-id="${item.id}">Add</button>
+                        </td>
+
+                    </tr>`;
+                tbody.append(row);
+            });
+
+            offset += dataList.length;
+            if (dataList.length < limit) allLoaded = true;
+        },
+        complete: function() {
+            loading = false;
+        },
+        error: function(xhr, status, error) {
+            alert("❌ Server error: " + error);
+        }
+    });
+
+});
+
+// window.show_existing_feedback = show_existing_feedback;  // ✅ make it global
+
+function loadExistingFeedback(reg_no) {
+
+    if (!reg_no) {
+        alert('Invalid registration number');
+        return;
+    }
+
+    $.ajax({
+        url: '/get-communication-feedback-existing-list/',
+        type: 'GET',
+        data: { reg_no: reg_no },
+        dataType: 'json',
+        success: function(response) {
+            $('#tableBodyRightFeedbackExisting').empty(); // ✅ clear table
+            const tbody = $('#tableBodyRightFeedbackExisting');
+
+            // Expect response.data or response.data_feedback_type
+            const dataList = response.data || response.communication_feedback_existing_list || [];
+
+            // if (dataList.length === 0) {
+            //     allLoaded = true;
+            //     if (offset === 0) {
+            //         tbody.html('<tr><td colspan="8" class="text-center">No data found</td></tr>');
+            //     }
+            //     return;
+            // }
+
+            $.each(dataList, function(index, item) {
+                const row = `
+                    <tr class="class-row"
+                        data-id="${item.id}"
+                        data-feedbacktype="${item.feedback}">
+                        <td>${item.sl}</td>
+                        <td>${item.id}</td>
+                        <td>${item.added_at}</td>
+                        <td>${item.feedback}</td>
+                        <td>${item.comment}</td>
+                        <td>
+                            <button type="button" class="btn btn-sm btn-danger removeBtnFeedbackExist" data-id="${item.id}">X</button>
+                        </td>
+
+                    </tr>`;
+                tbody.append(row);
+            });
+
+            offset += dataList.length;
+            if (dataList.length < limit) allLoaded = true;
+        },
+        complete: function() {
+            loading = false;
+        },
+        error: function(xhr, status, error) {
+            alert("❌ Server error: " + error);
+        }
+    });
 }

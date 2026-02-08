@@ -38,32 +38,18 @@ $(document).ready(function() {
                 }
 
                 $.each(dataList, function(index, item) {
-                    // Clean the phone number for WhatsApp (remove +, spaces, and dashes)
-                    const cleanPhone = item.phone.replace(/\D/g, ''); 
-                
                     const row = `
                         <tr class="class-row"
                             data-regno="${item.reg_no}"
                             data-name="${item.u_name}"
                             data-phone="${item.phone}"
                             data-branch="${item.branch || ''}"
-                            data-sl="${item.sl || ''}">
+                            data-sl="${item.sl || ''}"
+                            data-qt-status="${item.qt_status || ''}">
                             <td>${item.sl}</td>
                             <td>${item.u_name}</td>
                             <td>${item.reg_no}</td>
-                            <td>
-                                <div class="d-flex align-items-center justify-content-between">
-                                    <span>${item.phone}</span>
-                                    <div class="ms-2">
-                                        <a href="https://wa.me/${cleanPhone}" target="_blank" class="text-success me-2" title="WhatsApp">
-                                            <i class="fab fa-whatsapp fa-lg"></i>
-                                        </a>
-                                        <a href="tel:${item.phone}" class="text-primary" title="Call">
-                                            <i class="fas fa-phone-alt"></i>
-                                        </a>
-                                    </div>
-                                </div>
-                            </td>
+                            <td>${item.phone}</td>
                             <td>${item.gender}</td>
                             <td>${item.branch || ''}</td>
                             <td>
@@ -73,9 +59,11 @@ $(document).ready(function() {
                                     class="img-thumbnail"
                                     onerror="this.onerror=null;this.src='/media/none.jpg';">
                             </td>
+
                             <td>
                                 <button type="button" class="btn btn-sm btn-danger removeBtnLeft" style="display:none" data-regno="${item.reg_no}">X</button>
                             </td>
+
                         </tr>`;
                     tbody.append(row);
                 });
@@ -171,6 +159,7 @@ $(document).ready(function() {
         document.getElementById("name").value = $(this).data('name');
         document.getElementById("mobile").value = $(this).data('phone');
         document.getElementById("branch").value = $(this).data('branch');
+        document.getElementById("qt-status").value = $(this).data('qt-status');
         document.getElementById("photo").src = '/media/none.jpg';
         if ($(this).data('sl')) {
             document.getElementById("photo").src = `/media/${$(this).data('sl')}.jpeg`;
