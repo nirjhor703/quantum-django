@@ -32,6 +32,8 @@ from PIL.Image import LANCZOS
 
 os.environ["PATH"] += os.pathsep + r"C:\Program Files\gs\gs10.06.0\bin"
 os.environ["GS_PROG"] = r"C:\Program Files\gs\gs10.06.0\bin\gswin64c.exe"
+from accounts.decorators import login_required_session
+
 
 
 @csrf_exempt

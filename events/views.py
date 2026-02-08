@@ -6,7 +6,9 @@ from .models import Events
 from django.contrib.auth.decorators import login_required
 
 
-@login_required(login_url='login')
+from accounts.decorators import login_required_session
+
+
 def events_home(request):
     """Render event list page with existing events"""
     data = Events.objects.all().order_by('-id') 

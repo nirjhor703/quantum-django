@@ -27,7 +27,7 @@ import base64
 from io import BytesIO
 from barcode.codex import Code128
 from PIL import Image
-
+from accounts.decorators import login_required_session
 from PIL.Image import LANCZOS
 
 

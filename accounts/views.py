@@ -1,40 +1,39 @@
 from django.shortcuts import render, redirect
-from django.contrib.auth import authenticate, login, logout
-from django.contrib.auth.models import User
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
-from django.db.models import Q  # for OR queries
+from .models import LoginUser
+import bcrypt
+from .decorators import login_required_session
 
 
 # ================================
 # LOGIN VIEW
 # ================================
 def login_view(request):
-    if request.user.is_authenticated:
-        return redirect('dashboard')  # Redirect logged-in users
+    if request.session.get('login_user_id'):
+        return redirect('dashboard')  # already logged in
 
     if request.method == 'POST':
-        identifier = request.POST.get('identifier')  # can be username or email
+        identifier = request.POST.get('identifier')
         password = request.POST.get('password')
 
-        # Authenticate by username or email
-        # try:
-        #     user_obj = User.objects.get(Q(username=identifier) | Q(email=identifier))
-        #     user = authenticate(request, username=user_obj.username, password=password)
-        # except User.DoesNotExist:
-        #     user = None
+        if not identifier or not password:
+            messages.error(request, 'Email and password are required.')
+            return redirect('login')
 
         try:
-            user_obj = User.objects.get(email=identifier)  # only email now
-            user = authenticate(request, username=user_obj.username, password=password)
-        except User.DoesNotExist:
-            user = None
+            user = LoginUser.objects.get(email=identifier, status=1)
 
+            if bcrypt.checkpw(password.encode('utf-8'), user.password.encode('utf-8')):
+                # login success
+                request.session['login_user_id'] = user.id
+                request.session['login_user_name'] = user.name
+                request.session['login_user_email'] = user.email
+                request.session['login_user_role'] = user.role
+                return redirect('dashboard')
+            else:
+                messages.error(request, 'Invalid email or password.')
 
-        if user:
-            login(request, user)
-            return redirect('dashboard')
-        else:
+        except LoginUser.DoesNotExist:
             messages.error(request, 'Invalid email or password.')
 
     return render(request, 'accounts/login.html')
@@ -43,66 +42,37 @@ def login_view(request):
 # ================================
 # REGISTER VIEW
 # ================================
-# def register_view(request):
-#     if request.user.is_authenticated:
-#         return redirect('dashboard')
-
-#     if request.method == 'POST':
-#         username = request.POST.get('username').strip()
-#         email = request.POST.get('email').strip()
-#         first_name = request.POST.get('first_name').strip()
-#         last_name = request.POST.get('last_name').strip()
-#         password = request.POST.get('password')
-#         password2 = request.POST.get('password2')
-
-#         # Validation
-#         if password != password2:
-#             messages.error(request, "Passwords do not match.")
-#         elif User.objects.filter(username=username).exists():
-#             messages.error(request, "Username already exists.")
-#         elif User.objects.filter(email=email).exists():
-#             messages.error(request, "Email already exists.")
-#         else:
-#             # Create user
-#             User.objects.create_user(
-#                 # username=username,
-#                 email=email,
-#                 first_name=first_name,
-#                 last_name=last_name,
-#                 password=password
-#             )
-#             messages.success(request, "Account created successfully. Please log in.")
-#             return redirect('login')
-
-#     return render(request, 'accounts/register.html')
-
-
 def register_view(request):
-    if request.user.is_authenticated:
+    if request.session.get('login_user_id'):
         return redirect('dashboard')
 
     if request.method == 'POST':
-        email = request.POST.get('email').strip()
-        first_name = request.POST.get('first_name').strip()
-        last_name = request.POST.get('last_name').strip()
+        email = request.POST.get('email', '').strip()
+        name = f"{request.POST.get('first_name', '').strip()} {request.POST.get('last_name', '').strip()}"
         password = request.POST.get('password')
         password2 = request.POST.get('password2')
 
         if password != password2:
             messages.error(request, "Passwords do not match.")
-        elif User.objects.filter(email=email).exists():
+            return redirect('register')
+
+        if LoginUser.objects.filter(email=email).exists():
             messages.error(request, "Email already exists.")
-        else:
-            username = email  # temporary username
-            User.objects.create_user(
-                username=username,
-                email=email,
-                first_name=first_name,
-                last_name=last_name,
-                password=password
-            )
-            messages.success(request, "Account created successfully. Please log in.")
-            return redirect('login')
+            return redirect('register')
+
+        hashed_password = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+
+        LoginUser.objects.create(
+            user_id=f"SA{LoginUser.objects.count()+1:09d}",
+            name=name.strip(),
+            email=email,
+            password=hashed_password,
+            role=1,
+            status=1
+        )
+
+        messages.success(request, "Account created successfully. Please log in.")
+        return redirect('login')
 
     return render(request, 'accounts/register.html')
 
@@ -111,13 +81,13 @@ def register_view(request):
 # LOGOUT VIEW
 # ================================
 def logout_view(request):
-    logout(request)
+    request.session.flush()
     return redirect('login')
 
 
 # ================================
 # DASHBOARD VIEW
 # ================================
-@login_required(login_url='login')
+@login_required_session
 def dashboard_view(request):
     return render(request, "dashboard/home.html")
