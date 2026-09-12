@@ -51,6 +51,8 @@ urlpatterns = [
 #     path('staff-search/', views.staff_search, name="staff_search"),
 
     path("search-participant/",views.search_participant, name="search_participant"),    
+    path("search-by-reg-no/", views.bulk_reg_search, name="bulk_reg_search"),
+    path("search-by-reg-no/download/<str:export_format>/", views.bulk_reg_download, name="bulk_reg_download"),
     path("search-participant-regno/",views.search_participant_regno, name="search-participant-regno"),    
     path("update-qr-from-temp/",views.update_qr_from_temp, name="update-qr-from-temp"),   
     

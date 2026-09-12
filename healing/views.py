@@ -28,6 +28,9 @@ from barcode.codex import Code128
 from PIL import Image
 
 from PIL.Image import LANCZOS
+import re
+
+from .bulk_reg_export import build_bulk_reg_pdf, build_bulk_reg_xlsx, participant_image_path
 
 
 os.environ["PATH"] += os.pathsep + r"C:\Program Files\gs\gs10.06.0\bin"
@@ -245,6 +248,79 @@ def search_participant(request):
     )
 
     # return render(request,"healing/search_participant.html")
+
+
+def _parse_reg_numbers(raw_value):
+    """Accept pasted registration numbers separated by lines, commas or whitespace."""
+    values = [value.strip() for value in re.split(r"[\s,;]+", raw_value or "") if value.strip()]
+    unique = []
+    seen = set()
+    for value in values:
+        key = value.casefold()
+        if key not in seen:
+            seen.add(key)
+            unique.append(value)
+    return unique[:1000]
+
+
+def _bulk_reg_participants(reg_numbers):
+    participants = UserInfos.objects.select_related("branch").filter(reg_no__in=reg_numbers)
+    participant_map = {participant.reg_no.casefold(): participant for participant in participants}
+    rows = []
+    for entered_reg_no in reg_numbers:
+        participant = participant_map.get(entered_reg_no.casefold())
+        if not participant:
+            continue
+        image_path, image_url = participant_image_path(participant)
+        rows.append({
+            "participant": participant,
+            "image_path": image_path,
+            "image_url": image_url,
+        })
+    return rows
+
+
+@login_required_session
+def bulk_reg_search(request):
+    raw_reg_numbers = request.POST.get("reg_numbers", "") if request.method == "POST" else ""
+    reg_numbers = _parse_reg_numbers(raw_reg_numbers)
+    rows = _bulk_reg_participants(reg_numbers) if reg_numbers else []
+    found = {row["participant"].reg_no.casefold() for row in rows}
+    missing = [number for number in reg_numbers if number.casefold() not in found]
+    return render(request, "healing/bulk_reg_search.html", {
+        "reg_numbers": raw_reg_numbers,
+        "rows": rows,
+        "missing": missing,
+        "searched": request.method == "POST",
+    })
+
+
+@login_required_session
+def bulk_reg_download(request, export_format):
+    if request.method != "POST":
+        return HttpResponseBadRequest("Please submit registration numbers first.")
+
+    reg_numbers = _parse_reg_numbers(request.POST.get("reg_numbers", ""))
+    if not reg_numbers:
+        return HttpResponseBadRequest("No registration numbers were provided.")
+    rows = _bulk_reg_participants(reg_numbers)
+    if not rows:
+        return HttpResponseBadRequest("No matching participants were found.")
+
+    if export_format == "pdf":
+        content = build_bulk_reg_pdf(rows)
+        content_type = "application/pdf"
+        filename = "participants-by-reg-no.pdf"
+    elif export_format == "xlsx":
+        content = build_bulk_reg_xlsx(rows)
+        content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        filename = "participants-by-reg-no.xlsx"
+    else:
+        return HttpResponseBadRequest("Unsupported download format.")
+
+    response = HttpResponse(content, content_type=content_type)
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    return response
 
 def save_from_list(request):
     if request.method == 'POST':
